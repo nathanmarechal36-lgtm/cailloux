@@ -1,0 +1,17 @@
+{
+  "name": "Cailloux — Mon budget",
+  "short_name": "Cailloux",
+  "description": "Ton budget du mois dans un bocal de cailloux : dépenses, enveloppes, tickets resto et épargne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f3bd6",
+  "theme_color": "#2f3bd6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
