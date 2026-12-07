@@ -295,13 +295,11 @@ function renderSet(){
     :`<p style="margin-top:0">Pas connecté : tes données restent sur ce téléphone.</p><button data-act="showlogin">Se connecter avec mon compte Yosha</button>`;
 }
 const AUTO=`<p style="margin-top:0">Ton iPhone peut ouvrir Cailloux tout seul à chaque paiement Apple Pay, avec le montant et le magasin déjà remplis. Tu n'as plus qu'à toucher la catégorie.</p>
-<ol class="steps"><li>Ouvre l'app <b>Raccourcis</b> → onglet <b>Automatisation</b> → <b>+</b> → <b>Transaction</b>.</li>
-<li>Choisis ta carte, coche toutes les catégories, puis <b>Exécuter immédiatement</b>.</li>
-<li>Ajoute l'action <b>Remplacer le texte</b> : dans <i>Montant</i>, remplace <code>[^0-9]</code> par rien (active « Expression régulière »).</li>
-<li>Ajoute encore <b>Remplacer le texte</b> : dans <i>Marchand</i>, remplace <code>[^A-Za-z0-9]+</code> par <code>-</code>.</li>
-<li>Ajoute <b>Date actuelle</b> puis <b>Formater la date</b> au format personnalisé <code>yyyyMMddHHmmss</code>.</li>
-<li>Ajoute <b>Ouvrir les URL</b> avec : <code>https://nathanmarechal36-lgtm.github.io/cailloux/#pay-</code>[montant]<code>-</code>[date]<code>-</code>[marchand].</li></ol>
-<p class="muted">Exemple : <code>…#pay-1250-20261207143005-Carrefour-City</code> ajoute 12,50 € chez Carrefour City. La même dépense n'est jamais comptée deux fois.</p>
+<ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → <b>+</b> → <b>Transaction</b>. Choisis ta carte, puis <b>Exécuter immédiatement</b>.</li>
+<li>Ajoute l'action <b>Texte</b>. Dedans, touche la pastille <b>Montant</b>, écris une barre <code>|</code>, puis touche la pastille <b>Marchand</b>.</li>
+<li>Ajoute l'action <b>Encoder en URL</b> (elle prend le texte tout seul).</li>
+<li>Ajoute l'action <b>Ouvrir les URL</b>. Efface ce qu'il y a, colle <code>https://nathanmarechal36-lgtm.github.io/cailloux/#pay=</code> puis touche la pastille <b>Texte encodé</b> (ou « Résultat »).</li></ol>
+<p class="muted">C'est tout : 3 actions. À chaque paiement, Cailloux s'ouvre avec le montant et le magasin déjà remplis.</p>
 <p class="muted">Le raccourci ouvre Safari : connecte-toi une fois dans Safari aussi, la dépense arrivera ensuite dans l'appli installée.</p>`;
 
 /* ---------- add / edit sheet ---------- */
@@ -337,12 +335,18 @@ function toast(msg,undo){const el=$('toast');el.innerHTML=`<span>${esc(msg)}</sp
 let lastDel=null;
 
 /* ---------- Apple Pay hash ---------- */
+/* Montant tel qu'iOS l'écrit : « 12,50 € », « €12.50 », « 1 234,56 € »… */
+function parseAmt(s){s=String(s).replace(/[^\d.,]/g,'');const i=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));
+  if(i>=0&&s.length-i-1<=2)s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1);else s=s.replace(/[.,]/g,'');return parseFloat(s)||0}
 function readHash(){
-  const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^pay-(\d+)-(\d{8,14})-?(.*)$/);if(!m)return;
+  let h=location.hash.slice(1);if(!/^pay/.test(h))return;try{h=decodeURIComponent(h)}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){try{location.hash=''}catch(_){}}
-  if(S.seen.includes(m[2]+m[1])){toast('Ce paiement est déjà enregistré');return}
-  const l=m[3].replace(/-+/g,' ').trim(),s=m[2];
-  openSheet({id:uid(),d:`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`,a:+m[1]/100,l,c:guess(l),p:'card',auto:s+m[1]});
+  let a,l,d=today(),key;
+  const m=h.match(/^pay-(\d+)-(\d{8,14})-?(.*)$/);
+  if(m){a=+m[1]/100;l=m[3].replace(/-+/g,' ').trim();d=`${m[2].slice(0,4)}-${m[2].slice(4,6)}-${m[2].slice(6,8)}`;key=m[2]+m[1]}
+  else{const p=h.replace(/^pay[=/:]?/,'').split('|');a=parseAmt(p[0]);l=(p[1]||'').trim();key=h+'@'+Math.floor(Date.now()/180000)}
+  if(S.seen.includes(key)){toast('Ce paiement est déjà enregistré');return}
+  openSheet({id:uid(),d,a:a||'',l,c:guess(l),p:'card',auto:key});
 }
 
 /* ---------- events ---------- */
