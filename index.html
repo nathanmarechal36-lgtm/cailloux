@@ -295,11 +295,11 @@ function renderSet(){
     :`<p style="margin-top:0">Pas connecté : tes données restent sur ce téléphone.</p><button data-act="showlogin">Se connecter avec mon compte Yosha</button>`;
 }
 const AUTO=`<p style="margin-top:0">Ton iPhone peut ouvrir Cailloux tout seul à chaque paiement Apple Pay, avec le montant et le magasin déjà remplis. Tu n'as plus qu'à toucher la catégorie.</p>
-<ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → <b>+</b> → <b>Transaction</b>. Choisis ta carte, puis <b>Exécuter immédiatement</b>.</li>
-<li>Ajoute l'action <b>Texte</b>. Dedans, touche la pastille <b>Montant</b>, écris une barre <code>|</code>, puis touche la pastille <b>Marchand</b>.</li>
-<li>Ajoute l'action <b>Encoder en URL</b> (elle prend le texte tout seul).</li>
-<li>Ajoute l'action <b>Ouvrir les URL</b>. Efface ce qu'il y a, colle <code>https://nathanmarechal36-lgtm.github.io/cailloux/#pay=</code> puis touche la pastille <b>Texte encodé</b> (ou « Résultat »).</li></ol>
-<p class="muted">C'est tout : 3 actions. À chaque paiement, Cailloux s'ouvre avec le montant et le magasin déjà remplis.</p>
+<ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → <b>+</b> → <b>Cartes</b> (ou <b>Transaction</b>). Choisis ta carte, active <b>Automatisation</b>, désactive <b>Notifier</b>.</li>
+<li>Ajoute l'action <b>Texte</b> et écris : <code>https://nathanmarechal36-lgtm.github.io/cailloux/#pay=</code> puis la pastille <b>Montant</b>, une barre <code>|</code> et la pastille <b>Commerçant</b>.</li>
+<li>Ajoute l'action <b>Remplacer le texte</b> : remplace <code>[\s€|]+</code> par <code>_</code>, et active <b>Expression régulière</b> (flèche de l'action).</li>
+<li>Ajoute l'action <b>Ouvrir les URL</b> : elle prend le texte modifié toute seule.</li></ol>
+<p class="muted">À chaque paiement, Cailloux s'ouvre avec le montant et le magasin déjà remplis.</p>
 <p class="muted">Le raccourci ouvre Safari : connecte-toi une fois dans Safari aussi, la dépense arrivera ensuite dans l'appli installée.</p>`;
 
 /* ---------- add / edit sheet ---------- */
@@ -344,7 +344,11 @@ function readHash(){
   let a,l,d=today(),key;
   const m=h.match(/^pay-(\d+)-(\d{8,14})-?(.*)$/);
   if(m){a=+m[1]/100;l=m[3].replace(/-+/g,' ').trim();d=`${m[2].slice(0,4)}-${m[2].slice(4,6)}-${m[2].slice(6,8)}`;key=m[2]+m[1]}
-  else{const p=h.replace(/^pay[=/:]?/,'').split('|');a=parseAmt(p[0]);l=(p[1]||'').trim();key=h+'@'+Math.floor(Date.now()/180000)}
+  else{const raw=h.replace(/^pay[=/:]?/,'');key=h+'@'+Math.floor(Date.now()/180000);
+    if(raw.includes('|')){const p=raw.split('|');a=parseAmt(p[0]);l=(p[1]||'').replace(/_+/g,' ').trim()}
+    else{/* format sans encodage : espaces, € et | remplacés par _ dans le raccourci (« 4,20_Boulangerie ») */
+      const q=raw.match(/^[^\d]*(\d[\d.,]*(?:_\d{3}(?!\d)(?:[.,]\d{1,2})?)*)_*(.*)$/);
+      a=parseAmt(q?q[1].replace(/_/g,''):raw);l=(q?q[2]:'').replace(/_+/g,' ').trim()}}
   if(S.seen.includes(key)){toast('Ce paiement est déjà enregistré');return}
   openSheet({id:uid(),d,a:a||'',l,c:guess(l),p:'card',auto:key});
 }
