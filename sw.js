@@ -1,5 +1,5 @@
 // Service worker : l'appli marche hors ligne et prend la dernière version quand le réseau est là.
-const CACHE = 'cailloux-v2';
+const CACHE = 'cailloux-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fb-app.js', './fb-auth.js', './fb-firestore.js'];
 
 self.addEventListener('install', e => {
@@ -12,7 +12,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache : on redemande toujours au serveur s'il y a plus récent (sinon GitHub Pages garde l'ancienne version 10 min)
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
     if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: false }).then(r => r || caches.match('./index.html'))));
