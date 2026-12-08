@@ -1,6 +1,6 @@
 // Service worker : l'appli marche hors ligne et prend la dernière version quand le réseau est là.
-const CACHE = 'cailloux-v5';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fb-app.js', './fb-auth.js', './fb-firestore.js'];
+const CACHE = 'cailloux-v6';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './anton.woff2', './fb-app.js', './fb-auth.js', './fb-firestore.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
