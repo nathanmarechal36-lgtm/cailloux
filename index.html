@@ -30,6 +30,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
 h2{font-size:24px;margin:0 0 10px}
+#setAuto h3{font-size:19px;margin:18px 0 8px}#setAuto h3:first-of-type{margin-top:14px}
 .big{font-family:var(--disp);font-weight:400;line-height:1}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 0 12px}
@@ -222,8 +223,8 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <script>
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
-const APP_V='6';
-const NEWS={'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const APP_V='7';
+const NEWS={'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -421,18 +422,33 @@ function renderSet(){
   <label for="g-tk">Tickets resto par défaut (par mois)</label><input id="g-tk" data-cfg="tickets" inputmode="decimal" value="${S.cfg.tickets}">
   <label for="g-ob">Objectif voiture</label><input id="g-ob" data-cfg="target" inputmode="decimal" value="${S.cfg.car.target}">
   <label for="g-sd">Déjà épargné</label><input id="g-sd" data-cfg="saved" inputmode="decimal" value="${S.car.saved}">`;
-  $('setAuto').innerHTML=AUTO;
+  $('setAuto').innerHTML=autoHtml();
   $('setAcc').innerHTML=user?`<p style="margin-top:0">Connecté : <b>${esc(user.email)}</b>. Ton budget est synchronisé entre Safari et l'appli installée.</p><button class="ghost" data-act="logout">Se déconnecter</button>`
     :`<p style="margin-top:0">Pas connecté : tes données restent sur ce téléphone.</p><button data-act="showlogin">Se connecter avec mon compte Yosha</button>`;
   $('setAcc').innerHTML+=`<div class="flex" style="margin-top:14px;justify-content:space-between;flex-wrap:wrap"><span class="muted">Cailloux version ${APP_V}</span><button class="soft" data-act="chkupd">Chercher une mise à jour</button></div>`;
 }
-const AUTO=`<p style="margin-top:0">Ton iPhone peut ouvrir Cailloux tout seul à chaque paiement Apple Pay, avec le montant et le magasin déjà remplis. Tu n'as plus qu'à toucher la catégorie.</p>
-<ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → <b>+</b> → <b>Cartes</b> (ou <b>Transaction</b>). Choisis ta carte, active <b>Automatisation</b>, désactive <b>Notifier</b>.</li>
-<li>Ajoute l'action <b>Texte</b> et écris : <code>https://nathanmarechal36-lgtm.github.io/cailloux/#pay=</code> puis la pastille <b>Montant</b>, une barre <code>|</code> et la pastille <b>Commerçant</b>.</li>
-<li>Ajoute l'action <b>Remplacer le texte</b> : remplace <code>[\s€|]+</code> par <code>_</code>, et active <b>Expression régulière</b> (flèche de l'action).</li>
-<li>Ajoute l'action <b>Ouvrir les URL</b> : elle prend le texte modifié toute seule.</li></ol>
-<p class="muted">À chaque paiement, Cailloux s'ouvre avec le montant et le magasin déjà remplis.</p>
-<p class="muted">Le raccourci ouvre Safari : connecte-toi une fois dans Safari aussi, la dépense arrivera ensuite dans l'appli installée.</p>`;
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let clCfg=null,notifMsg='';
+function myLink(){return S.cfg.hook&&clCfg&&clCfg.key?S.cfg.hook+'?k='+clCfg.key+'&p=':''}
+function autoHtml(){
+  const ok=STANDALONE&&'Notification' in window&&Notification.permission==='granted'&&clCfg&&(clCfg.tokens||[]).length;
+  const link=myLink();
+  const notif=!user?'<p class="muted">Connecte-toi d’abord (en bas de cette page).</p>'
+    :ok?'<p><b>Notifications activées ✓</b></p>'
+    :!STANDALONE?'<p class="muted">Ouvre Cailloux depuis son icône sur l’écran d’accueil pour activer les notifications.</p>'
+    :'<button data-act="notifs">Activer les notifications</button>';
+  return `<p style="margin-top:0">À chaque paiement Apple Pay, la dépense arrive toute seule dans Cailloux, sans rien ouvrir. Tu reçois une notification : touche-la pour vérifier la catégorie.</p>
+<h3>1. Notifications</h3>${notif}${notifMsg?`<p class="muted">${esc(notifMsg)}</p>`:''}
+<h3>2. Adresse du script Google</h3><p class="muted" style="margin-top:0">Colle l’adresse qui finit par <code>/exec</code> (celle du déploiement du script Cailloux).</p>
+<input id="hook" data-cfg="hook" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.cfg.hook||'')}" aria-label="Adresse du script Google">
+<h3>3. Ton lien perso</h3>${link?`<code id="myLink" style="display:block;padding:8px">${esc(link)}</code><button class="soft" data-act="copylink" style="margin-top:8px">Copier le lien</button>`:`<p class="muted">${user?'Il apparaît ici dès que l’adresse du script est collée.':'Connecte-toi pour l’obtenir.'}</p>`}
+<h3>4. Le raccourci</h3>
+<ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → ton automatisation <b>Cartes</b>. Vérifie : <b>Exécuter immédiatement</b>, <b>Notifier</b> désactivé.</li>
+<li>Dans l’action <b>Texte</b>, remplace tout ce qui est avant la pastille <b>Montant</b> par ton lien perso (colle-le). Garde <b>Montant</b>, la barre <code>|</code> et <b>Commerçant</b>.</li>
+<li>Garde <b>Remplacer le texte</b> (<code>[\s€|]+</code> par <code>_</code>, expression régulière).</li>
+<li>Supprime <b>Ouvrir les URL</b> et ajoute à la place <b>Obtenir le contenu de l’URL</b>.</li></ol>
+<p class="muted">Rien ne s’ouvre : la dépense arrive dans Cailloux en quelques secondes, avec une catégorie devinée.</p>`;
+}
 
 /* ---------- add / edit sheet ---------- */
 function guess(l){const k=(l||'').toLowerCase().trim();if(S.cfg.learn[k])return S.cfg.learn[k];for(const[c,r]of Object.entries(MERCH))if(r.test(l)&&envOf(c))return c;return S.cfg.env[0]?.id}
@@ -470,17 +486,19 @@ let lastDel=null;
 /* Montant tel qu'iOS l'écrit : « 12,50 € », « €12.50 », « 1 234,56 € »… */
 function parseAmt(s){s=String(s).replace(/[^\d.,]/g,'');const i=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));
   if(i>=0&&s.length-i-1<=2)s=s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1);else s=s.replace(/[.,]/g,'');return parseFloat(s)||0}
+function parsePay(raw){raw=String(raw||'');
+  if(raw.includes('|')){const p=raw.split('|');return{a:parseAmt(p[0]),l:(p[1]||'').replace(/_+/g,' ').trim()}}
+  /* format sans encodage : espaces, € et | remplacés par _ dans le raccourci (« 4,20_Boulangerie ») */
+  const q=raw.match(/^[^\d]*(\d[\d.,]*(?:_\d{3}(?!\d)(?:[.,]\d{1,2})?)*)_*(.*)$/);
+  return{a:parseAmt(q?q[1].replace(/_/g,''):raw),l:(q?q[2]:'').replace(/_+/g,' ').trim()}}
 function readHash(){
+  if(location.hash==='#inbox'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}wantReview=true;tryReview();return}
   let h=location.hash.slice(1);if(!/^pay/.test(h))return;try{h=decodeURIComponent(h)}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){try{location.hash=''}catch(_){}}
   let a,l,d=today(),key;
   const m=h.match(/^pay-(\d+)-(\d{8,14})-?(.*)$/);
   if(m){a=+m[1]/100;l=m[3].replace(/-+/g,' ').trim();d=`${m[2].slice(0,4)}-${m[2].slice(4,6)}-${m[2].slice(6,8)}`;key=m[2]+m[1]}
-  else{const raw=h.replace(/^pay[=/:]?/,'');key=h+'@'+Math.floor(Date.now()/180000);
-    if(raw.includes('|')){const p=raw.split('|');a=parseAmt(p[0]);l=(p[1]||'').replace(/_+/g,' ').trim()}
-    else{/* format sans encodage : espaces, € et | remplacés par _ dans le raccourci (« 4,20_Boulangerie ») */
-      const q=raw.match(/^[^\d]*(\d[\d.,]*(?:_\d{3}(?!\d)(?:[.,]\d{1,2})?)*)_*(.*)$/);
-      a=parseAmt(q?q[1].replace(/_/g,''):raw);l=(q?q[2]:'').replace(/_+/g,' ').trim()}}
+  else{key=h+'@'+Math.floor(Date.now()/180000);({a,l}=parsePay(h.replace(/^pay[=/:]?/,'')))}
   if(S.seen.includes(key)){toast('Ce paiement est déjà enregistré');return}
   openSheet({id:uid(),d,a:a||'',l,c:guess(l),p:'card',auto:key});
 }
@@ -503,6 +521,8 @@ document.addEventListener('click',ev=>{
   if(a==='reset')resetPw();
   if(a==='logout'&&fbAuth){fbAuth.signOut()}
   if(a==='chkupd')checkUpd(true);
+  if(a==='notifs')enableNotifs();
+  if(a==='copylink'){const l=myLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const r=document.createRange();r.selectNodeContents($('myLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Lien sélectionné : copie-le')})}
   if(a==='newsok')closeSheet();
   if(a==='saved'){const k=mkey();S.months[k]={...(S.months[k]||{}),saved:true};S.car.saved=(S.car.saved||0)+(+S.cfg.saving||0);save();render();toast(`${eur(+S.cfg.saving,0)} ajoutés à ta cagnotte ${S.cfg.car.label.toLowerCase()}`)}
   if(a==='gadd'){const v=parseFloat(($('gAdd').value||'').replace(',','.'));if(v>0){S.car.saved=(S.car.saved||0)+v;save();render();toast(`+${eur(v)} dans la cagnotte`)}}
@@ -521,6 +541,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.mt){(S.months[k]=S.months[k]||{}).tickets=num(t.value)}
   else if(t.dataset.fx){const f=S.cfg.fixed[+t.dataset.fx];f[t.dataset.k]=t.dataset.k==='a'?num(t.value):t.value.trim()||'Charge'}
   else if(t.dataset.en){const en=S.cfg.env[+t.dataset.en];en[t.dataset.k]=t.dataset.k==='b'?num(t.value):t.value.trim()||'Enveloppe'}
+  else if(t.dataset.cfg==='hook'){const v=t.value.trim();if(v&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){toast('L’adresse doit commencer par https://script.google.com et finir par /exec');return}S.cfg.hook=v;save();renderSet();return}
   else if(t.dataset.cfg){const c=t.dataset.cfg,v=num(t.value);if(c==='target')S.cfg.car.target=v||1;else if(c==='saved')S.car.saved=v;else S.cfg[c]=v}
   else return;
   save();renderHome();
@@ -534,7 +555,7 @@ function setSave(t){$('saveState').textContent=t}
    protégées par la règle existante « seul le propriétaire lit et écrit users/<uid>/** ». */
 const FB_CFG={apiKey:"AIzaSyD1YmIMUbX6PHLiX9KIsh4r7EXerMC-diA",authDomain:"my-volley-partner-mvp.firebaseapp.com",projectId:"my-volley-partner-mvp",storageBucket:"my-volley-partner-mvp.firebasestorage.app",messagingSenderId:"574816953425",appId:"1:574816953425:web:7ce5a1ee7522cad7f78470"};
 const LSK='cl_state';
-let fbAuth=null,fbDb=null,user=null,docRef=null,unsub=null,pushT=null,pushing=false,pend=false;
+let fbAuth=null,fbDb=null,user=null,docRef=null,unsub=null,unsubIn=null,inboxReady=false,wantReview=false,pushT=null,pushing=false,pend=false;
 function lsSave(){try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
 function save(){S.stamp=Date.now();lsSave();if(docRef){setSave('Sauvegarde…');clearTimeout(pushT);pushT=setTimeout(push,700)}else setSave('Sur ce téléphone')}
 function norm(o){return{...JSON.parse(JSON.stringify(DEF)),...o,cfg:{...DEF.cfg,...(o.cfg||{}),car:{...DEF.cfg.car,...((o.cfg||{}).car||{})}},car:{...DEF.car,...(o.car||{})}}}
@@ -557,8 +578,8 @@ async function push(){
 function render(){renderHome();if(view==='hist')renderHist();if(view==='goal')renderGoal();if(view==='set')renderSet()}
 function showLogin(){$('lErr').textContent='';$('login').classList.add('open');setTimeout(()=>$('lE').focus(),60)}
 const ERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/invalid-email':'Cet e-mail n\'est pas valide.','auth/too-many-requests':'Trop d\'essais. Attends quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'};
+const ld=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
 function loadFb(){
-  const ld=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
   return ld('fb-app.js').then(()=>ld('fb-auth.js')).then(()=>ld('fb-firestore.js')).then(()=>{
     if(!firebase.apps.length)firebase.initializeApp(FB_CFG);fbAuth=firebase.auth();fbAuth.languageCode='fr';fbDb=firebase.firestore();});
 }
@@ -573,16 +594,58 @@ ensureMonth();render();readHash();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(ensureMonth())save();renderHome()}});
 loadFb().then(()=>{
   fbAuth.onAuthStateChanged(async u=>{
-    user=u;if(unsub){unsub();unsub=null}
+    user=u;if(unsub){unsub();unsub=null}if(unsubIn){unsubIn();unsubIn=null}inboxReady=false;clCfg=null;
     if(!u){docRef=null;setSave('Sur ce téléphone');if(!S.local)showLogin();render();return}
     $('login').classList.remove('open');S.local=false;
     docRef=fbDb.collection('users').doc(u.uid).collection('cailloux').doc('budget');
     setSave('Synchronisation…');await push();
     unsub=docRef.onSnapshot(snap=>{if(!snap.exists||snap.metadata.hasPendingWrites)return;
       const before=JSON.stringify(S);S=merge(snap.data(),S);if(JSON.stringify(S)!==before){lsSave();render()}},()=>{});
-    render();
+    startInbox(u.uid);render();
   });
 }).catch(()=>setSave('Hors ligne, gardé ici'));
+/* Paiements Apple Pay sans rien ouvrir : le raccourci appelle le script Google (lien perso avec clé),
+   qui range le paiement dans users/<uid>/cailloux/inbox et envoie une notification. L'appli range ensuite la dépense. */
+const VAPID='BJnXC9a-64UpoGX-J5lus3cEIavchVv123EV8h9iz0sRHOZ-w2fxjAJ3j5LHTbHZ6VVKjkq3v6Q02FPENl_ScXU';
+function rndKey(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(32));return[...r].map(x=>c[x%c.length]).join('')}
+async function startInbox(id){
+  const uref=fbDb.collection('users').doc(id),cref=uref.collection('clpush').doc('cfg');
+  try{const c=await cref.get();clCfg=c.exists?c.data():{};if(!clCfg.key){clCfg.key=rndKey();await cref.set({key:clCfg.key,tokens:clCfg.tokens||[]},{merge:true})}
+    if(view==='set')renderSet()}catch(e){}
+  if(!user||user.uid!==id)return;
+  const iref=uref.collection('cailloux').doc('inbox');
+  unsubIn=iref.onSnapshot(snap=>{
+    const items=(snap.exists&&snap.data().items)||[];let added=null;
+    items.forEach(it=>{const tid='ib'+it.id;if(!it.id||S.seen.includes(tid)||S.tx.some(t=>t.id===tid))return;
+      const{a,l}=parsePay(it.p),at=+it.at||Date.now(),dt=new Date(at);
+      const d=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      if(!(a>0))return;added={id:tid,d,a:Math.round(a*100)/100,l,c:guess(l),p:'card',auto:tid,t:at,u:at};S.tx.push(added);S.seen=[...S.seen.slice(-200),tid]});
+    if(added){save();render();if(!wantReview)toast(`Paiement Apple Pay ajouté : ${eur(added.a)}${added.l?' · '+added.l:''}`)}
+    if(items.length)iref.update({items:firebase.firestore.FieldValue.arrayRemove(...items)}).catch(()=>{});
+    inboxReady=true;tryReview();
+  },()=>{inboxReady=true;tryReview()});
+}
+/* Notification touchée : on ouvre la dernière dépense arrivée pour vérifier sa catégorie */
+function tryReview(){
+  if(!wantReview||!inboxReady)return;wantReview=false;
+  const t=S.tx.filter(x=>/^ib/.test(x.id)).sort((x,y)=>(y.t||0)-(x.t||0))[0];
+  if(t&&!draft)openSheet(t);
+}
+async function enableNotifs(){
+  notifMsg='';
+  try{if(!('Notification' in window)||!('serviceWorker' in navigator))throw new Error('Cet appareil ne gère pas les notifications.');
+    const p=await Notification.requestPermission();
+    if(p!=='granted')throw new Error('Notifications refusées. Réglages de l’iPhone → Notifications → Cailloux pour les autoriser.');
+    await ld('fb-messaging.js');
+    const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:await navigator.serviceWorker.ready});
+    if(!tok)throw new Error('Pas de jeton de notification.');
+    await fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({tokens:firebase.firestore.FieldValue.arrayUnion(tok)},{merge:true});
+    clCfg={...(clCfg||{}),tokens:[...new Set([...(clCfg&&clCfg.tokens||[]),tok])]};toast('Notifications activées')}
+  catch(e){notifMsg=e&&e.message&&!/^Failed|messaging\//.test(e.message)?e.message:'Impossible d’activer les notifications ('+(e&&(e.code||e.message)||'erreur')+').'}
+  renderSet();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.inbox){wantReview=true;tryReview()}});
+
 /* Mises à jour, comme dans Yosha : on vérifie au retour dans l'appli et toutes les 30 min ;
    quand une nouvelle version est prête, un bandeau propose de recharger. */
 let swReg=null;
