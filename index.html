@@ -92,6 +92,9 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 .goal{height:22px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}.goal i{display:block;height:100%;background:linear-gradient(90deg,var(--band),#6b78ff)}
 .view{display:none}.view.on{display:block}
 .save{font-size:12px;opacity:.75}
+#upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;max-width:536px;margin:auto;background:var(--hot);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700}
+#upd span{flex:1}#upd button{background:#fff;color:var(--hot);padding:8px 12px;min-height:40px}#upd .x{background:none;color:#fff;padding:8px}
+.news{padding-left:20px}.news li{margin-bottom:8px}
 @keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
 .peb{animation:drop .5s backwards}
 @media(prefers-reduced-motion:reduce){.peb{animation:none}.bar i{transition:none}}
@@ -168,6 +171,9 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 
 <script>
 {
+/* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
+const APP_V='5';
+const NEWS={'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -293,6 +299,7 @@ function renderSet(){
   $('setAuto').innerHTML=AUTO;
   $('setAcc').innerHTML=user?`<p style="margin-top:0">Connecté : <b>${esc(user.email)}</b>. Ton budget est synchronisé entre Safari et l'appli installée.</p><button class="ghost" data-act="logout">Se déconnecter</button>`
     :`<p style="margin-top:0">Pas connecté : tes données restent sur ce téléphone.</p><button data-act="showlogin">Se connecter avec mon compte Yosha</button>`;
+  $('setAcc').innerHTML+=`<div class="flex" style="margin-top:14px;justify-content:space-between;flex-wrap:wrap"><span class="muted">Cailloux version ${APP_V}</span><button class="soft" data-act="chkupd">Chercher une mise à jour</button></div>`;
 }
 const AUTO=`<p style="margin-top:0">Ton iPhone peut ouvrir Cailloux tout seul à chaque paiement Apple Pay, avec le montant et le magasin déjà remplis. Tu n'as plus qu'à toucher la catégorie.</p>
 <ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → <b>+</b> → <b>Cartes</b> (ou <b>Transaction</b>). Choisis ta carte, active <b>Automatisation</b>, désactive <b>Notifier</b>.</li>
@@ -370,6 +377,8 @@ document.addEventListener('click',ev=>{
   if(a==='showlogin'){S.local=false;lsSave();showLogin()}
   if(a==='reset')resetPw();
   if(a==='logout'&&fbAuth){fbAuth.signOut()}
+  if(a==='chkupd')checkUpd(true);
+  if(a==='newsok')closeSheet();
   if(a==='saved'){const k=mkey();S.months[k]={...(S.months[k]||{}),saved:true};S.car.saved=(S.car.saved||0)+(+S.cfg.saving||0);save();render();toast(`${eur(+S.cfg.saving,0)} ajoutés à ta cagnotte ${S.cfg.car.label.toLowerCase()}`)}
   if(a==='gadd'){const v=parseFloat(($('gAdd').value||'').replace(',','.'));if(v>0){S.car.saved=(S.car.saved||0)+v;save();render();toast(`+${eur(v)} dans la cagnotte`)}}
   if(a==='fxadd'){S.cfg.fixed.push({n:'Nouvelle charge',a:0});save();render()}
@@ -449,7 +458,25 @@ loadFb().then(()=>{
     render();
   });
 }).catch(()=>setSave('Hors ligne, gardé ici'));
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Mises à jour, comme dans Yosha : on vérifie au retour dans l'appli et toutes les 30 min ;
+   quand une nouvelle version est prête, un bandeau propose de recharger. */
+let swReg=null;
+function updBar(){if($('upd'))return;const b=document.createElement('div');b.id='upd';b.setAttribute('role','status');
+  b.innerHTML='<span>Nouvelle version de Cailloux disponible</span><button>Mettre à jour</button><button class="x" aria-label="Plus tard">✕</button>';
+  b.querySelector('button').onclick=()=>{lsSave();location.reload()};b.querySelector('.x').onclick=()=>b.remove();document.body.appendChild(b)}
+async function checkUpd(manual){
+  if(!swReg){if(manual)toast('Mise à jour impossible ici');return}
+  try{if(manual)toast('Recherche…');await swReg.update();
+    if(manual)setTimeout(()=>{if(!$('upd'))toast('Tu as déjà la dernière version')},2500)}catch(e){if(manual)toast('Pas de connexion internet')}}
+function whatsNew(){let seen='';try{seen=localStorage.getItem('cl_seenv')||''}catch(e){}
+  try{localStorage.setItem('cl_seenv',APP_V)}catch(e){}
+  if(!seen||seen===APP_V||!NEWS[APP_V]||draft)return;
+  draft={};$('pane').innerHTML=`<h2>Quoi de neuf</h2><p class="muted" style="margin-top:0">Version ${APP_V} de Cailloux.</p><ul class="news">${NEWS[APP_V].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button style="width:100%" data-act="newsok">C'est noté</button>`;$('sheet').classList.add('open')}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg=>{swReg=reg;const chk=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60000)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl)updBar()})}
+setTimeout(whatsNew,800);
 }
 </script>
 </body>
