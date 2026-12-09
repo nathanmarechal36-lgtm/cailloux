@@ -167,6 +167,29 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 #upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;max-width:536px;margin:auto;background:var(--hot);color:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:4px 4px 0 var(--edge);font-weight:800}
 #upd span{flex:1}#upd button{background:#fff;color:var(--hot);padding:8px 12px;min-height:40px}#upd .x{background:none;border:0;color:#fff;padding:8px}
 .news{padding-left:20px}.news li{margin-bottom:8px}
+/* Défis (dojo) */
+.dojo .top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.dojo .lvb{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;box-shadow:none;color:var(--ink);padding:0;min-height:0;text-align:left}
+.dojo .lvb .lv{background:#12131f;color:#ffd23f;border-radius:12px;padding:6px 9px;font:400 17px/1 var(--disp);border:2px solid var(--edge);white-space:nowrap}
+.dojo .lvb b{font:400 21px/1.05 var(--disp)}.dojo .lvb small{display:block;color:var(--mute);font-weight:700;font-size:12.5px}
+.dojo .fire{text-align:center;background:var(--hotbg);border:2px solid var(--edge);border-radius:14px;padding:4px 10px;min-width:74px}
+.dojo .fire b{display:block;font:400 26px/1 var(--disp);color:var(--hot)}.dojo .fire small{font-size:11px;font-weight:800;color:var(--mute)}
+.dojo .xp{height:12px;background:var(--line);border-color:var(--edge);color:var(--edge)}.dojo .xp i{background:linear-gradient(90deg,#ffd23f,#ff8a3d)}
+.dojo .xpt{font-size:12.5px;color:var(--mute);font-weight:700;margin:4px 0 10px}
+.dojo .today{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14.5px;margin-bottom:6px}
+.ch{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1.5px dashed var(--line)}.ch:last-of-type{border-bottom:0}
+.ch .ic{font-size:22px;line-height:1.2;width:28px;text-align:center}.ch .n{flex:1;min-width:0}.ch .n b{display:block}
+.ch .n small{display:block;color:var(--mute);font-weight:700;font-size:12.5px;margin-bottom:5px}
+.ch .bar i{display:block;height:100%;background:var(--band)}.ch.won .bar i{background:var(--ok)}.ch.fail{opacity:.6}.ch.fail .bar i{background:var(--hot)}
+.ch .xpb{font:400 15px var(--disp);color:var(--warn);white-space:nowrap}.ch.won .xpb{color:var(--ok)}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.badge{border:2px solid var(--edge);border-radius:14px;padding:8px 6px;text-align:center;background:var(--bg)}.badge .e{font-size:30px;display:block}
+.badge b{display:block;font-size:13px;line-height:1.15}.badge small{display:block;font-size:11px;color:var(--mute);font-weight:700;line-height:1.2;margin-top:2px}
+.badge.lock{opacity:.45}.badge.lock .e{filter:grayscale(1)}
+.recap{text-align:left;margin:12px 0}.recap .row{padding:5px 0;font-size:15px}.recap .row span:first-child{color:var(--mute);font-weight:700}
+.wins{text-align:left;padding-left:20px;margin:12px 0}.wins li{margin-bottom:6px;font-weight:700}
+.yr{display:flex;width:100%;background:none;border:0;border-bottom:1.5px dashed var(--line);border-radius:0;color:var(--ink);box-shadow:none;min-height:0;padding:9px 0;text-align:left;font-weight:700}
+.yr .go{color:var(--mute);margin-left:6px}
 /* Évolution */
 .evo{text-align:center;position:relative}
 .evo .burst{position:relative;border:3px solid var(--edge);border-radius:20px;background:#ffd23f;overflow:hidden;box-shadow:5px 5px 0 var(--edge)}
@@ -201,6 +224,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
     </div>
     <section style="margin-top:14px"><div class="quick" id="quick"></div></section>
     <section id="alerts" style="margin-top:10px"></section>
+    <section><h2>Défis de la semaine</h2><p class="intro">Reste sous ton budget du jour et gagne des défis pour monter de niveau.</p><div class="card dojo" id="dojo"></div></section>
     <section><h2>Solde prévu</h2><div class="card bank" id="bank"></div></section>
     <section class="kpis" id="kpis"></section>
     <section><h2 id="fxTitle">Charges fixes</h2><p class="intro">Coche une charge quand elle est passée sur ton compte.</p><div class="card" id="fxList"></div></section>
@@ -277,8 +301,8 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <script>
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
-const APP_V='12';
-const NEWS={'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const APP_V='13';
+const NEWS={'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -418,7 +442,121 @@ function showEvo(i){if(draft)return;draft={};const t=SAV[i];
   $('pane').innerHTML=`<div class="evo"><div class="burst"><h2>Évolution !</h2><svg class="char" viewBox="0 0 200 200" style="margin-top:56px">${spirit('evo',SAV,i,INK)}</svg></div>
   <p>Ton cristal d'épargne devient <b>${esc(t.n)}</b> : tu as dépassé ${eur(t.min,0)} d'économies.</p><button style="width:100%" data-act="newsok">Trop bien</button></div>`;$('sheet').classList.add('open')}
 
+/* ---------- Défis manga : série, défis de la semaine, XP, badges ---------- */
+const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return fmtD(d)};
+const mondayOf=s=>addD(s,-((parseD(s).getDay()+6)%7));
+const LVL=[0,100,250,500,900,1400,2000,3000,4500],LVN=['Apprenti','Disciple','Gardien','Samouraï','Ninja','Sensei','Shōgun','Daimyō','Légende'];
+const hashS=x=>{let h=7;for(const c of x)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const DELIV=/uber ?eats|deliveroo|just ?eat/i;
+/* Chaque défi : ok (possible ?), calc(semaine) → {fail, done, p (0 à 1), txt} */
+const DEFIS=[
+  {id:'zen',t:'Semaine zen',d:'Aucune dépense Plaisir',ok:()=>!!envOf('plaisir'),
+    calc:W=>{const v=W.sum(W.sp.filter(t=>t.c==='plaisir'));return{fail:v>0,p:W.el,txt:v?eur(v)+' dépensés':'0 € pour l’instant'}}},
+  {id:'fer',t:'Discipline de fer',d:'5 jours sous ton budget du jour',ok:()=>true,
+    calc:W=>{const n=W.good,rest=W.left;return{done:n>=5,fail:n+rest<5,p:Math.min(1,n/5),txt:n+'/5 jours'}}},
+  {id:'panier',t:'Panier malin',d:'Courses sous le quart de l’enveloppe',ok:()=>(envOf('courses')?.b||0)>0,
+    calc:W=>{const lim=envOf('courses').b/4.33,v=W.sum(W.T.filter(t=>t.c==='courses'&&!fixMatch(t)));return{fail:v>lim,p:Math.min(1,v/lim),txt:eur(v)+' / '+eur(lim,0)}}},
+  {id:'chef',t:'Chef cuisinier',d:'Pas de livraison de repas',ok:()=>true,
+    calc:W=>{const n=W.T.filter(t=>DELIV.test(t.l||'')).length;return{fail:n>0,p:W.el,txt:n?n+' commande'+(n>1?'s':''):'Aucune commande'}}},
+  {id:'tickets',t:'Maître des tickets',d:'Utilise tes tickets resto cette semaine',ok:()=>(+S.cfg.tickets||0)>0,
+    calc:W=>{const g=S.cfg.tickets/4.33*.8,v=W.sum(W.T.filter(t=>t.p==='ticket'));return{done:v>=g,fail:W.ended&&v<g,p:Math.min(1,v/g),txt:eur(v,0)+' / '+eur(g,0)}}},
+  {id:'petits',t:'Petits pas',d:'3 achats Plaisir maximum',ok:()=>!!envOf('plaisir'),
+    calc:W=>{const n=W.sp.filter(t=>t.c==='plaisir').length;return{fail:n>3,p:Math.min(1,n/3),txt:n+'/3 achats'}}},
+  {id:'leger',t:'Semaine légère',d:'Dépenser moins que la semaine d’avant',ok:W=>W.lw>0,
+    calc:W=>{const v=W.sum(W.sp);return{fail:v>=W.lw,p:Math.min(1,v/W.lw),txt:eur(v,0)+' / '+eur(W.lw,0)}}}
+];
+const BADGES=[
+  {e:'🔥',n:'Étincelle',d:'3 jours de suite',ok:D=>D.max>=3},{e:'⚡',n:'Semaine de feu',d:'7 jours de suite',ok:D=>D.max>=7},
+  {e:'🌪️',n:'Tornade',d:'14 jours de suite',ok:D=>D.max>=14},{e:'🐉',n:'Dragon',d:'30 jours de suite',ok:D=>D.max>=30},
+  {e:'🥋',n:'Premier défi',d:'1 défi réussi',ok:D=>D.wins.length>=1},{e:'🥷',n:'Ninja',d:'5 défis réussis',ok:D=>D.wins.length>=5},
+  {e:'⛩️',n:'Maître du dojo',d:'20 défis réussis',ok:D=>D.wins.length>=20},{e:'🟢',n:'Dans le vert',d:'Un mois fini sans rouge',ok:D=>D.green>=1},
+  {e:'💎',n:'Régulier',d:'Épargne 3 mois de suite',ok:D=>D.sav3}];
+const spendT=t=>!t.in&&t.p!=='ticket'&&!fixMatch(t);
+function dojo(){
+  const td=today(),dm={},al={},days={};
+  S.tx.forEach(t=>{if(spendT(t))dm[t.d]=(dm[t.d]||0)+t.a});
+  const allow=d=>{const k=d.slice(0,7);if(al[k]==null){const[y,m]=k.split('-').map(Number);al[k]=Math.max(0,month(k).vivre)/new Date(y,m,0).getDate()}return al[k]};
+  const ds=S.tx.map(t=>t.d).filter(d=>d<=td).sort(),lim=addD(td,-400),start=ds.length?(ds[0]<lim?lim:ds[0]):td;
+  let run=0,max=0,good=0;
+  for(let d=start;d<td;d=addD(d,1)){const ok=(dm[d]||0)<=allow(d);days[d]=ok;if(ok){good++;run++;if(run>max)max=run}else run=0}
+  const week=w=>{const e=addD(w,6),T=S.tx.filter(t=>t.d>=w&&t.d<=e&&!t.in),sp=T.filter(t=>t.p!=='ticket'&&!fixMatch(t)),
+      pw=addD(w,-7),lw=S.tx.filter(t=>t.d>=pw&&t.d<w&&spendT(t)).reduce((s,t)=>s+t.a,0),ended=td>e;
+    let g=0,left=0;for(let i=0;i<7;i++){const d=addD(w,i);if(d<td){if(days[d])g++}else left++}
+    const W={T,sp,lw,ended,good:g,left,el:ended?1:Math.min(7,Math.round((parseD(td)-parseD(w))/864e5)+1)/7,sum:a=>a.reduce((s,t)=>s+t.a,0)};
+    const L=DEFIS.filter(x=>x.ok(W)).sort((a,b)=>hashS(w+a.id)-hashS(w+b.id)).slice(0,3);
+    return L.map(x=>{const r=x.calc(W);return{x,r,won:!!r.done||(ended&&!r.fail),id:w+':'+x.id}})};
+  const cw=mondayOf(td),wins=[];let cur=[];
+  if(ds.length)for(let w=mondayOf(start);w<=cw;w=addD(w,7)){const R=week(w);if(w===cw)cur=R;R.forEach(c=>{if(c.won)wins.push(c.id)})}
+  else cur=week(cw);
+  const xp=good*10+wins.length*50;let lv=0;LVL.forEach((v,i)=>{if(xp>=v)lv=i});
+  const past=[...new Set(S.tx.map(t=>t.d.slice(0,7)))].filter(k=>k<mkey()).sort();
+  let sr=0,sav3=false;[...past,mkey()].forEach(k=>{if(S.months[k]&&S.months[k].saved){sr++;if(sr>=3)sav3=true}else if(k!==mkey())sr=0});
+  const D={td,days,streak:run,max,good,todaySp:dm[td]||0,todayAl:allow(td),cur,wins,xp,lv,green:past.filter(k=>month(k).remain>=0).length,sav3};
+  D.badges=BADGES.filter(b=>b.ok(D)).map(b=>b.n);return D;
+}
+function renderDojo(D){
+  const nx=LVL[D.lv+1],pc=nx?(D.xp-LVL[D.lv])/(nx-LVL[D.lv])*100:100,okT=D.todaySp<=D.todayAl;
+  $('dojo').innerHTML=`<div class="top"><button class="lvb" data-act="badges" aria-label="Voir mes badges"><span class="lv">Niv. ${D.lv+1}</span><span><b>${LVN[D.lv]}</b><small>${D.badges.length}/${BADGES.length} badges · voir</small></span></button>
+    <div class="fire"><b>🔥 ${D.streak}</b><small>jour${D.streak>1?'s':''} de suite</small></div></div>
+    <div class="xp"><i style="width:${Math.max(3,pc)}%"></i></div><div class="xpt">${D.xp} XP${nx?` · encore ${nx-D.xp} XP pour devenir ${LVN[D.lv+1]}`:' · niveau maximum'}</div>
+    <div class="today">${okT?'✓':'✗'} Aujourd’hui : <b>${eur(D.todaySp)}</b> dépensés sur <b>${eur(D.todayAl,0)}</b> autorisés${okT?' : la série continue.':' : la série repartira demain.'}</div>`+
+    D.cur.map(c=>{const st=c.won?'won':c.r.fail?'fail':'';return`<div class="ch ${st}"><span class="ic">${c.won?'✅':c.r.fail?'❌':'⚔️'}</span><div class="n"><b>${esc(c.x.t)}</b><small>${esc(c.x.d)} · ${esc(c.r.txt)}</small><div class="bar"><i style="width:${Math.max(3,c.r.p*100)}%"></i></div></div><span class="xpb">${c.won?'+50 XP ✓':'+50 XP'}</span></div>`}).join('')+
+    '<p class="muted" style="margin:8px 0 0;font-size:13px">+10 XP par jour sous ton budget du jour · nouveaux défis chaque lundi.</p>';
+}
+function showBadges(){const D=dojo();draft={};
+  $('pane').innerHTML=`<div class="flex" style="justify-content:space-between"><h2 style="margin:0">Mes badges</h2><button class="x" data-act="close" aria-label="Fermer">✕</button></div>
+  <p class="muted" style="margin-top:4px">Niveau ${D.lv+1} : ${LVN[D.lv]} · ${D.xp} XP · meilleure série : ${D.max} jour${D.max>1?'s':''} · ${D.wins.length} défi${D.wins.length>1?'s':''} réussi${D.wins.length>1?'s':''}</p>
+  <div class="badges">${BADGES.map(b=>{const on=D.badges.includes(b.n);return`<div class="badge${on?'':' lock'}"><span class="e">${b.e}</span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`}).join('')}</div>
+  <h3>Les niveaux</h3>${LVN.map((n,i)=>`<div class="row"><span>${i===D.lv?'<b>➜ ':''}${i+1}. ${n}${i===D.lv?'</b>':''}</span><span>${LVL[i]} XP</span></div>`).join('')}`;
+  $('sheet').classList.add('open')}
+/* Fêtes : défi gagné, niveau, badge. On ne compare qu'aux 2 dernières semaines. */
+function celebrate(){
+  if(draft||$('sheet').classList.contains('open'))return;
+  const D=dojo(),from=mondayOf(addD(D.td,-7)),recent=D.wins.filter(id=>id.slice(0,10)>=from);
+  if(S.lvl==null){S.lvl=D.lv;S.wins=recent;S.badges=D.badges;save();return}
+  const nw=recent.filter(id=>!(S.wins||[]).includes(id)),nb2=D.badges.filter(b=>!(S.badges||[]).includes(b)),up=D.lv>S.lvl;
+  if(!nw.length&&!nb2.length&&!up){if(D.lv<S.lvl){S.lvl=D.lv;save()}return}
+  S.wins=recent;S.badges=[...new Set([...(S.badges||[]),...D.badges])];S.lvl=D.lv;save();
+  const L=[...nw.map(id=>{const x=DEFIS.find(d=>d.id===id.slice(11));return'Défi « '+(x?x.t:'')+' » réussi : +50 XP'}),
+    ...(up?['Niveau '+(D.lv+1)+' atteint : tu deviens '+LVN[D.lv]+' !']:[]),...nb2.map(n=>{const b=BADGES.find(x=>x.n===n);return'Badge débloqué : '+b.e+' '+n})];
+  draft={};
+  $('pane').innerHTML=`<div class="evo"><div class="burst"><h2>${up?'Niveau sup !':nw.length?'Victoire !':'Badge !'}</h2><svg class="char" viewBox="0 0 200 200" style="margin-top:56px">${spirit('cw',ACC,up?4:3,INK)}</svg></div>
+  <ul class="wins">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button style="width:100%" data-act="newsok">Oss !</button></div>`;$('sheet').classList.add('open')}
+
+/* ---------- Bilan du mois ---------- */
+function showRecap(k,auto){
+  const M=month(k),pk=prevKey(k),P=month(pk),hasP=S.tx.some(t=>t.d.startsWith(pk)),D=dojo(),ai=tierOf(ACC,M.remain),done=k<mkey();
+  const[y,m]=k.split('-').map(Number),nd=new Date(y,m,0).getDate();
+  let dg=0,dn=0;for(let i=1;i<=nd;i++){const d=k+'-'+pad(i);if(d in D.days){dn++;if(D.days[d])dg++}}
+  const E=S.cfg.env.filter(e=>e.b>0),okE=E.filter(e=>(M.by[e.id]||0)<=e.b).length,top=Object.entries(M.by).sort((a,b)=>b[1]-a[1])[0];
+  const wn=D.wins.filter(id=>{const w=id.slice(0,10);return w.slice(0,7)===k||addD(w,6).slice(0,7)===k}).length;
+  const dv=done&&hasP&&P.card>0?Math.round((M.card-P.card)/P.card*100):null;
+  const verdict=M.remain<0?'Mois difficile… On se relève : le prochain sera le bon.':M.m.saved?'Mission accomplie : épargne faite et pas de rouge !':'Dans le vert. Prochaine étape : virer ton épargne dès la paie.';
+  draft={};
+  $('pane').innerHTML=`<div class="evo"><div class="burst"><h2>Bilan !</h2><svg class="char" viewBox="0 0 200 200" style="margin-top:56px">${spirit('rc',ACC,ai,INK)}</svg></div>
+  <p style="margin:10px 0 0">${mlabel(k)}${done?'':' (en cours)'} · rang <b>${esc(ACC[ai].n)}</b></p>
+  <div class="card recap">
+    <div class="row"><span>Revenus</span><span>${eur(M.R,0)}</span></div>
+    <div class="row"><span>Dépensé</span><span>${eur(M.card,0)}${dv==null?'':` (${dv>0?'+':''}${dv} % vs ${MN[parseD(pk+'-01').getMonth()]})`}</span></div>
+    ${M.tick?`<div class="row"><span>Tickets resto utilisés</span><span>${eur(M.tick,0)}</span></div>`:''}
+    <div class="row"><span>${done?'Reste à la fin':'Reste pour l’instant'}</span><span style="color:${M.remain<0?'var(--hot)':'var(--ok)'}">${eur(M.remain,0)}</span></div>
+    <div class="row"><span>Épargne</span><span>${M.m.saved?eur(M.Sv,0)+' ✓':'pas faite ✗'}</span></div>
+    ${E.length?`<div class="row"><span>Enveloppes respectées</span><span>${okE}/${E.length}</span></div>`:''}
+    ${top?`<div class="row"><span>Plus gros poste</span><span>${esc(envOf(top[0])?.n||'Autre')} · ${eur(top[1],0)}</span></div>`:''}
+    ${dn?`<div class="row"><span>Jours sous le budget du jour</span><span>${dg}/${dn}</span></div>`:''}
+    <div class="row"><span>Défis réussis</span><span>${wn}</span></div>
+  </div><p><b>${nb(verdict)}</b></p><button style="width:100%" data-act="newsok">${auto?'En avant pour '+mlabel(nextKey(k)).split(' ')[0]+' !':'Fermer'}</button></div>`;
+  $('sheet').classList.add('open')}
+/* Le jour de la paie (ou après), le bilan du mois dernier s'ouvre une fois */
+function maybeRecap(){
+  if(draft||$('sheet').classList.contains('open'))return;const pk=prevKey(mkey());
+  if(S.lastRecap&&S.lastRecap>=pk)return;
+  if(!S.tx.some(t=>t.d.startsWith(pk))){S.lastRecap=pk;save();return}
+  if(new Date()<payday(mkey()))return;
+  S.lastRecap=pk;save();showRecap(pk,true)}
+
 /* ---------- home ---------- */
+let celT=0;
 function weekRange(off=0){const d=new Date();const dow=(d.getDay()+6)%7;const s=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow-7*off);const e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);return[fmtD(s),fmtD(e)]}
 function renderHome(){
   const M=month(),now=new Date(),d=now.getDate(),t0=new Date(now.getFullYear(),now.getMonth(),d),pay=payday(M.k),np=payday(nextKey(M.k)),
@@ -454,7 +592,7 @@ function renderHome(){
   S.cfg.env.forEach(e=>{const s=M.by[e.id]||0;if(e.b>0&&s>=e.b*.8){const over=s>e.b;A.push(`<div class="alert ${over?'hot':'warn'}"><span class="dot"></span><div><b>${esc(e.n)} : ${Math.round(s/e.b*100)} %</b>${over?`Dépassé de ${eur(s-e.b)}. Ça sort du reste de ton budget.`:`Il te reste ${eur(e.b-s)} dans cette enveloppe.`}</div></div>`)}});
   if(!A.length)A.push(`<div class="alert ok"><span class="dot"></span><div><b>Tout roule</b>Aucune enveloppe en danger, et ton épargne est faite.</div></div>`);
   const tb=ticketBalance();
-  renderFx(M,d);renderBank();renderQuick();
+  renderFx(M,d);renderBank();renderQuick();renderDojo(dojo());clearTimeout(celT);celT=setTimeout(celebrate,1500);
   const bf=bankForecast();if(bf&&!bf.stale&&bf.end<0)A.unshift(`<div class="alert hot"><span class="dot"></span><div><b>Découvert en vue</b>À ce rythme, ton compte sera à ${eur(bf.end,0)} la veille de ta paie. Pour l’éviter : ${eur(Math.max(0,bf.perDay),0)} par jour maximum.</div></div>`);
   $('alerts').innerHTML=A.join('');
   $('kpis').innerHTML=`<div class="kpi"><div class="muted">Revenus</div><div class="big">${eur(M.R,0)}</div></div><div class="kpi"><div class="muted">Dépensé</div><div class="big">${eur(M.card,0)}</div></div><div class="kpi"><div class="muted">Tickets resto</div><div class="big">${eur(tb,0)}</div></div>`;
@@ -569,7 +707,7 @@ function renderGoal(){
   const si=tierOf(SAV,saved);
   $('ladSav').innerHTML=SAV.map((t,i)=>`<div class="rung${i===si?' on':i>si?' lock':''}"><svg viewBox="0 0 200 200">${spirit('ls'+i,SAV,i,INK)}</svg><div><b>${esc(t.n)}</b><span class="muted">${i>si?`À partir de ${eur(t.min,0)}`:i===si?'Ta forme actuelle':'Débloqué'}</span></div><span class="k">${t.k}</span></div>`).join('');
   const ks=[...new Set([...Object.keys(S.months),...S.tx.map(t=>t.d.slice(0,7))])].filter(k=>k<=mkey()).sort().reverse().slice(0,12);
-  $('year').innerHTML=ks.length?ks.map(k=>{const M=month(k);return`<div class="row"><span>${mlabel(k)}${M.m.saved?' · épargné':''}</span><span style="color:${M.remain<0?'var(--hot)':'inherit'}">${eur(M.remain,0)}</span></div>`}).join('')+'<p class="muted" style="margin:4px 0 0">Ce qu’il te restait à la fin de chaque mois.</p>':'<p class="muted">Ton historique apparaîtra ici.</p>';
+  $('year').innerHTML=ks.length?ks.map(k=>{const M=month(k);return`<button class="yr" data-recap="${k}"><span style="flex:1">${mlabel(k)}${M.m.saved?' · épargné':''}</span><span style="color:${M.remain<0?'var(--hot)':'inherit'};font-weight:800">${eur(M.remain,0)}</span><span class="go">›</span></button>`}).join('')+'<p class="muted" style="margin:4px 0 0">Ce qu’il te restait à la fin de chaque mois. Touche un mois pour voir son bilan.</p>':'<p class="muted">Ton historique apparaîtra ici.</p>';
 }
 
 /* ---------- settings ---------- */
@@ -757,6 +895,7 @@ function readHash(){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,.tx,[data-hm]');if(!b)return;
   if(b.dataset.hm){hM=b.dataset.hm;return renderHist()}
+  if(b.dataset.recap)return showRecap(b.dataset.recap);
   if(b.dataset.fav){const f=(S.cfg.favs||[]).find(x=>x.id===b.dataset.fav);if(f)addFav(f);return}
   if(b.dataset.fxpay){const k=mkey(),m=S.months[k]=S.months[k]||{},x=month(k).fx.find(x=>x.f.id===b.dataset.fxpay);if(!x)return;if(x.auto){toast('Payée par une dépense reconnue : supprime la dépense pour décocher');return}
     m.paid={...(m.paid||{}),[x.f.id]:{v:!x.paid,u:Date.now()}};save();renderHome();toast(x.paid?`« ${x.f.n} » décochée`:`« ${x.f.n} » débitée ✓`);return}
@@ -796,7 +935,8 @@ document.addEventListener('click',ev=>{
   if(a==='diag')showDiag();
   if(a==='diagcopy'){const t=$('diagTxt').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Diagnostic copié : colle-le à Claude')).catch(()=>{const r=document.createRange();r.selectNodeContents($('diagTxt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Texte sélectionné : copie-le')})}
   if(a==='copylink'){const l=myLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const r=document.createRange();r.selectNodeContents($('myLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Lien sélectionné : copie-le')})}
-  if(a==='newsok')closeSheet();
+  if(a==='newsok'){closeSheet();setTimeout(()=>{maybeRecap();celebrate()},500)}
+  if(a==='badges')showBadges();
   if(a==='saved'){const k=mkey();S.months[k]={...(S.months[k]||{}),saved:true};S.car.saved=(S.car.saved||0)+(+S.cfg.saving||0);save();render();toast(`${eur(+S.cfg.saving,0)} ajoutés à ta cagnotte ${S.cfg.car.label.toLowerCase()}`)}
   if(a==='gadd'){const v=parseFloat(($('gAdd').value||'').replace(',','.')),gid=$('gSel')?$('gSel').value:'car';if(v>0){if(gid==='car')S.car.saved=(+S.car.saved||0)+v;else S.car.extra={...(S.car.extra||{}),[gid]:(+(S.car.extra||{})[gid]||0)+v};save();render();toast(`+${eur(v)} pour « ${goalList().find(g=>g.id===gid).n} »`)}}
 });
@@ -841,7 +981,10 @@ function merge(R,L){
   const months={...older.months,...newer.months};
   Object.keys(months).forEach(k=>{const a=R.months[k]||{},b=L.months[k]||{};if(a.saved||b.saved)months[k]={...months[k],saved:true};
     if(a.paid||b.paid){const p={...(a.paid||{})};Object.entries(b.paid||{}).forEach(([id,v])=>{if(!p[id]||(v.u||0)>(p[id].u||0))p[id]=v});months[k]={...months[k],paid:p}}});
-  return{...newer,months,tx:[...m.values()].filter(t=>!del.has(t.id)),del:[...del].slice(-500),seen:[...new Set([...R.seen,...L.seen])].slice(-300)};
+  const ex={};if(R.lvl!=null||L.lvl!=null)ex.lvl=Math.max(R.lvl??-1,L.lvl??-1);
+  ex.badges=[...new Set([...(R.badges||[]),...(L.badges||[])])];ex.wins=[...new Set([...(R.wins||[]),...(L.wins||[])])].slice(-30);
+  const lr=[R.lastRecap,L.lastRecap].filter(Boolean).sort().pop();if(lr)ex.lastRecap=lr;
+  return{...newer,...ex,months,tx:[...m.values()].filter(t=>!del.has(t.id)),del:[...del].slice(-500),seen:[...new Set([...R.seen,...L.seen])].slice(-300)};
 }
 async function push(){
   if(!docRef)return;if(pushing){pend=true;return}pushing=true;
@@ -975,7 +1118,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const hadC
   navigator.serviceWorker.register('sw.js').then(reg=>{swReg=reg;const chk=()=>reg.update().catch(()=>{});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,30*60000)}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl)updBar()})}
-setTimeout(whatsNew,800);
+setTimeout(whatsNew,800);setTimeout(maybeRecap,2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(maybeRecap,1200)});
 }
 </script>
 </body>
