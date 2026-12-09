@@ -268,8 +268,8 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <script>
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
-const APP_V='9';
-const NEWS={'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const APP_V='10';
+const NEWS={'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -613,6 +613,8 @@ function autoHtml(){
 <h3>2. Adresse du script Google</h3><p class="muted" style="margin-top:0">Colle l’adresse qui finit par <code>/exec</code> (celle du déploiement du script Cailloux).</p>
 <input id="hook" data-cfg="hook" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.cfg.hook||'')}" aria-label="Adresse du script Google">
 <h3>3. Ton lien perso</h3>${link?`<code id="myLink" style="display:block;padding:8px">${esc(link)}</code><button class="soft" data-act="copylink" style="margin-top:8px">Copier le lien</button>`:`<p class="muted">${user?'Il apparaît ici dès que l’adresse du script est collée.':'Connecte-toi pour l’obtenir.'}</p>`}
+<h3>Ça ne marche pas ?</h3><p class="muted" style="margin-top:0">« Tester » fait comme un paiement de 1 € (sans payer, rien n’est ajouté). « Diagnostic » prépare un petit rapport à copier pour Claude.</p>
+<div class="flex" style="flex-wrap:wrap"><button class="soft grow" data-act="notiftest"${link?'':' disabled'}>Tester sans payer</button><button class="soft grow" data-act="diag"${user?'':' disabled'}>Diagnostic</button></div>
 <h3>4. Le raccourci</h3>
 <ol class="steps"><li>App <b>Raccourcis</b> → <b>Automatisation</b> → ton automatisation <b>Cartes</b>. Vérifie : <b>Exécuter immédiatement</b>, <b>Notifier</b> désactivé.</li>
 <li>Dans l’action <b>Texte</b>, remplace tout ce qui est avant la pastille <b>Montant</b> par ton lien perso (colle-le). Garde <b>Montant</b>, la barre <code>|</code> et <b>Commerçant</b>.</li>
@@ -711,6 +713,10 @@ document.addEventListener('click',ev=>{
   if(a==='logout'&&fbAuth){fbAuth.signOut()}
   if(a==='chkupd')checkUpd(true);
   if(a==='notifs')enableNotifs();
+  if(a==='notiftest'){const l=myLink();if(!l)return;testTx=Date.now();testRx=0;
+    fetch(l+'1_Test_Cailloux',{mode:'no-cors',cache:'no-store'}).then(()=>toast('Test envoyé : la notification doit arriver dans quelques secondes')).catch(()=>toast('Pas de connexion internet'))}
+  if(a==='diag')showDiag();
+  if(a==='diagcopy'){const t=$('diagTxt').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Diagnostic copié : colle-le à Claude')).catch(()=>{const r=document.createRange();r.selectNodeContents($('diagTxt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Texte sélectionné : copie-le')})}
   if(a==='copylink'){const l=myLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const r=document.createRange();r.selectNodeContents($('myLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Lien sélectionné : copie-le')})}
   if(a==='newsok')closeSheet();
   if(a==='saved'){const k=mkey();S.months[k]={...(S.months[k]||{}),saved:true};S.car.saved=(S.car.saved||0)+(+S.cfg.saving||0);save();render();toast(`${eur(+S.cfg.saving,0)} ajoutés à ta cagnotte ${S.cfg.car.label.toLowerCase()}`)}
@@ -803,12 +809,15 @@ async function startInbox(id){
   const uref=fbDb.collection('users').doc(id),cref=uref.collection('clpush').doc('cfg');
   try{const c=await cref.get();clCfg=c.exists?c.data():{};if(!clCfg.key){clCfg.key=rndKey();await cref.set({key:clCfg.key,tokens:clCfg.tokens||[]},{merge:true})}
     if(view==='set')renderSet();pushSt()}catch(e){}
+  if(STANDALONE&&'Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator)
+    regToken().then(()=>{if(view==='set')renderSet()}).catch(e=>{regInfo='erreur : '+(e&&(e.code||e.message)||'inconnue')});
   if(!user||user.uid!==id)return;
   const iref=uref.collection('cailloux').doc('inbox');
   unsubIn=iref.onSnapshot(snap=>{
     const items=(snap.exists&&snap.data().items)||[];let added=null;
     items.forEach(it=>{const tid='ib'+it.id;if(!it.id||S.seen.includes(tid)||S.tx.some(t=>t.id===tid))return;
       const{a,l}=parsePay(it.p),at=+it.at||Date.now(),dt=new Date(at);
+      if(l==='Test Cailloux'){S.seen=[...S.seen.slice(-200),tid];testRx=Date.now();toast('Test bien reçu par Cailloux ✓');return}
       const d=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
       if(!(a>0))return;added={id:tid,d,a:Math.round(a*100)/100,l,c:guess(l),p:'card',auto:tid,t:at,u:at};S.tx.push(added);S.seen=[...S.seen.slice(-200),tid]});
     if(added){save();render();if(!wantReview)toast(`Paiement Apple Pay ajouté : ${eur(added.a)}${added.l?' · '+added.l:''}`)}
@@ -816,22 +825,54 @@ async function startInbox(id){
     inboxReady=true;tryReview();
   },()=>{inboxReady=true;tryReview()});
 }
+async function showDiag(){
+  const hm=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+  let sw='non',sub='non',scope='';
+  try{const reg=await navigator.serviceWorker.getRegistration();if(reg){sw=reg.active?'actif':'en attente';scope=new URL(reg.scope).pathname;const ps=await reg.pushManager.getSubscription();sub=ps?'oui':'non'}}catch(e){sw='erreur'}
+  let tok='';try{tok=localStorage.getItem('cl_tok')||''}catch(e){}
+  const toks=(clCfg&&clCfg.tokens)||[],ap=S.tx.filter(t=>/^ib/.test(t.id)),last=ap.sort((a,b)=>(b.t||0)-(a.t||0))[0],wk=Date.now()-7*864e5,rap=(clCfg&&clCfg.rap)||{},st=clCfg&&clCfg.st;
+  const L=[
+    'Cailloux v'+APP_V+' · '+(STANDALONE?'appli installée':'Safari')+' · '+navigator.userAgent.replace(/^.*?(iPhone OS [\d_]+|Android [\d.]+|Windows NT [\d.]+|Mac OS X [\d_]+).*$/,'$1'),
+    'Connecté : '+(user?'oui':'non')+' · clé perso : '+(clCfg&&clCfg.key?'oui':'non')+' · adresse du script : '+(S.cfg.hook?'oui':'non'),
+    'Notifications iPhone : '+('Notification' in window?Notification.permission:'non gérées'),
+    'Service worker : '+sw+(scope?' ('+scope+')':'')+' · abonnement push : '+sub,
+    'Appareils inscrits : '+toks.length+' · ce téléphone : '+(tok?(toks.includes(tok)?'inscrit':'PAS inscrit'):'inconnu')+' · vérification : '+regInfo,
+    'Boîte de réception écoutée : '+(inboxReady?'oui':'non'),
+    'Paiements Apple Pay reçus : '+ap.length+' au total, '+ap.filter(t=>(t.t||0)>wk).length+' sur 7 jours · dernier : '+hm(last&&last.t),
+    'Dernier test : '+(testTx?'envoyé '+hm(testTx)+' · '+(testRx?'reçu par l’appli '+hm(testRx):'pas encore reçu par l’appli'):'pas fait'),
+    'Rappels : dimanche '+(rap.dim===false?'non':'oui')+', épargne '+(rap.ep===false?'non':'oui')+', rouge '+(rap.rouge===false?'non':'oui')+' · résumé envoyé : '+hm(st&&st.at)
+  ];
+  draft={};
+  $('pane').innerHTML=`<div class="flex" style="justify-content:space-between"><h2 style="margin:0">Diagnostic</h2><button class="x" data-act="close" aria-label="Fermer">✕</button></div>
+  <p class="muted" style="margin-top:4px">Aucun montant, magasin, e-mail ni clé dedans. Copie-le et colle-le dans la conversation avec Claude.</p>
+  <pre id="diagTxt" style="white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:10px;font-size:13px;margin:0">${esc(L.join('\n'))}</pre>
+  <button style="width:100%;margin-top:12px" data-act="diagcopy">Copier le diagnostic</button>`;
+  $('sheet').classList.add('open');
+}
 /* Notification touchée : on ouvre la dernière dépense arrivée pour vérifier sa catégorie */
 function tryReview(){
   if(!wantReview||!inboxReady)return;wantReview=false;
   const t=S.tx.filter(x=>/^ib/.test(x.id)).sort((x,y)=>(y.t||0)-(x.t||0))[0];
   if(t&&!draft)openSheet(t);
 }
+/* Inscrit ce téléphone pour les notifications (le jeton peut changer : on le revérifie à chaque ouverture) */
+let regInfo='pas encore vérifiée',testTx=0,testRx=0;
+async function regToken(){
+  if(typeof firebase.messaging!=='function')await ld('fb-messaging.js');
+  const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:await navigator.serviceWorker.ready});
+  if(!tok)throw new Error('Pas de jeton de notification.');
+  const known=(clCfg&&clCfg.tokens||[]).includes(tok);
+  if(!known)await fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({tokens:firebase.firestore.FieldValue.arrayUnion(tok)},{merge:true});
+  clCfg={...(clCfg||{}),tokens:[...new Set([...(clCfg&&clCfg.tokens||[]),tok])]};
+  try{localStorage.setItem('cl_tok',tok)}catch(e){}
+  regInfo=known?'ok (déjà inscrit)':'ok (réinscrit maintenant)';return tok;
+}
 async function enableNotifs(){
   notifMsg='';
   try{if(!('Notification' in window)||!('serviceWorker' in navigator))throw new Error('Cet appareil ne gère pas les notifications.');
     const p=await Notification.requestPermission();
     if(p!=='granted')throw new Error('Notifications refusées. Réglages de l’iPhone → Notifications → Cailloux pour les autoriser.');
-    await ld('fb-messaging.js');
-    const tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:await navigator.serviceWorker.ready});
-    if(!tok)throw new Error('Pas de jeton de notification.');
-    await fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({tokens:firebase.firestore.FieldValue.arrayUnion(tok)},{merge:true});
-    clCfg={...(clCfg||{}),tokens:[...new Set([...(clCfg&&clCfg.tokens||[]),tok])]};toast('Notifications activées')}
+    await regToken();toast('Notifications activées')}
   catch(e){notifMsg=e&&e.message&&!/^Failed|messaging\//.test(e.message)?e.message:'Impossible d’activer les notifications ('+(e&&(e.code||e.message)||'erreur')+').'}
   renderSet();
 }
