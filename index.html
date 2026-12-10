@@ -167,6 +167,12 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 #upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;max-width:536px;margin:auto;background:var(--hot);color:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:4px 4px 0 var(--edge);font-weight:800}
 #upd span{flex:1}#upd button{background:#fff;color:var(--hot);padding:8px 12px;min-height:40px}#upd .x{background:none;border:0;color:#fff;padding:8px}
 .news{padding-left:20px}.news li{margin-bottom:8px}
+/* Verrou */
+#lock{display:none;position:fixed;inset:0;z-index:60;background:var(--band);color:#fff;align-items:center;justify-content:center;padding:24px}
+.locked #lock{display:flex}.locked body>:not(#lock){visibility:hidden}
+#lock .lk{max-width:360px;width:100%;text-align:center}#lock h2{font:400 30px/1.1 var(--disp);margin:6px 0 18px}
+#lock button{background:#fff;color:var(--band)}#lock button.ghost{background:transparent;color:#fff;border-color:#fff;margin-top:6px}#lock .muted{color:#fff;opacity:.85}
+#lock input{margin-top:6px}
 /* Réaction du caillou */
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-4deg)}40%{transform:translateX(7px) rotate(4deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 @keyframes hop{0%,100%{transform:none}35%{transform:translateY(-16px) scale(1.04)}60%{transform:translateY(0) scale(1.06,.94)}}
@@ -209,6 +215,15 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 </style>
 </head>
 <body>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Cailloux verrouillé"><div class="lk">
+  <svg viewBox="0 0 200 200" id="lockChar" width="140" height="140" aria-hidden="true"></svg>
+  <h2>Cailloux est verrouillé</h2>
+  <button data-act="unlock" style="width:100%">Déverrouiller avec Face ID</button>
+  <p id="lockMsg" class="muted" role="status"></p>
+  <button class="ghost" id="lockAlt" data-act="lockpw" style="display:none;width:100%">Utiliser mon mot de passe</button>
+  <div id="lockPw" style="display:none"><input type="password" id="lockP" autocomplete="current-password" placeholder="Mot de passe Cailloux / Yosha"><button data-act="lockpwgo" style="width:100%;margin-top:8px">Déverrouiller</button></div>
+</div></div>
+<script id="lk">try{if(localStorage.getItem('cl_lock'))document.documentElement.classList.add('locked')}catch(e){}</script>
 <main class="wrap">
   <header class="top"><div class="logo"><img src="icon-192.png" alt=""><div><b>Cailloux</b><small id="monthName">…</small></div></div>
     <div class="tright"><span class="save" id="saveState">Chargement…</span><button class="gear" data-v="set" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
@@ -262,6 +277,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
     </div>
     <section><h2>Ce mois-ci</h2><div class="card" id="saveMonth"></div></section>
     <section><h2>Mes objectifs</h2><p class="intro">Touche un objectif pour le modifier.</p><div class="card" id="goals"></div></section>
+    <section><h2>Simulateur</h2><p class="intro">Et si tu épargnais plus (ou moins) chaque mois ? Bouge le curseur.</p><div class="card" id="sim"></div></section>
     <section><h2>Évolutions du cristal</h2><p class="intro">Il évolue avec toute ton épargne réunie.</p><div class="card ladder" id="ladSav"></div></section>
     <section><h2>Mois par mois</h2><div class="card" id="year"></div></section>
   </div>
@@ -308,8 +324,8 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <script>
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
-const APP_V='14';
-const NEWS={'14':['Paiements Apple Pay rangés tout seuls : Cailloux retient l’enveloppe de chaque magasin (Carrefour City, Total…). Change-la une fois, il s’en souviendra.','Budget → Dépenses de l’année : assurance, impôts, Noël… Un douzième est mis de côté chaque mois, avec une alerte le mois d’avant.','Ton caillou réagit à chaque dépense : il saute de joie si ça passe, il grimace si c’est gros.'],'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const APP_V='15';
+const NEWS={'15':['Verrou Face ID : roue dentée → Compte. Cailloux se verrouille après 1 minute hors de l’appli.','Épargne → Simulateur : bouge le curseur pour voir quand tu auras ta voiture.','Abonnements marqués 🔔 dans Budget : une notification 2 jours avant le prélèvement (nouveau script Google à coller une fois).'],'14':['Paiements Apple Pay rangés tout seuls : Cailloux retient l’enveloppe de chaque magasin (Carrefour City, Total…). Change-la une fois, il s’en souviendra.','Budget → Dépenses de l’année : assurance, impôts, Noël… Un douzième est mis de côté chaque mois, avec une alerte le mois d’avant.','Ton caillou réagit à chaque dépense : il saute de joie si ça passe, il grimace si c’est gros.'],'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -460,6 +476,63 @@ function showEvo(i){if(draft)return;draft={};const t=SAV[i];
   $('pane').innerHTML=`<div class="evo"><div class="burst"><h2>Évolution !</h2><svg class="char" viewBox="0 0 200 200" style="margin-top:56px">${spirit('evo',SAV,i,INK)}</svg></div>
   <p>Ton cristal d'épargne devient <b>${esc(t.n)}</b> : tu as dépassé ${eur(t.min,0)} d'économies.</p><button style="width:100%" data-act="newsok">Trop bien</button></div>`;$('sheet').classList.add('open')}
 
+/* ---------- Verrou Face ID (écran de confidentialité sur ce téléphone) ---------- */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+let lockId='',hiddenAt=0;try{lockId=localStorage.getItem('cl_lock')||''}catch(e){}
+const canLock=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+function setLocked(on){document.documentElement.classList.toggle('locked',on);if(on){$('lockPw').style.display='none';$('lockMsg').textContent=''}}
+async function faceId(){
+  return navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:ub64(lockId),transports:['internal']}],userVerification:'required',timeout:60000}});
+}
+async function unlock(){
+  try{await faceId();setLocked(false)}
+  catch(e){$('lockMsg').textContent='Pas reconnu. Réessaie'+(user?', ou utilise ton mot de passe Cailloux.':'.');if(user)$('lockAlt').style.display=''}
+}
+async function unlockPw(){
+  const pw=$('lockP').value;if(!pw||!user)return;
+  try{await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,pw));$('lockP').value='';setLocked(false)}
+  catch(e){$('lockMsg').textContent=e&&e.code==='auth/network-request-failed'?'Pas de connexion internet.':'Mot de passe incorrect.'}
+}
+async function lockOn(){
+  if(!canLock()){toast('Cet appareil ne gère pas Face ID ici');renderSet();return}
+  try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Cailloux',id:location.hostname},
+      user:{id:rnd(16),name:'Cailloux',displayName:'Cailloux'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    lockId=b64u(c.rawId);localStorage.setItem('cl_lock',lockId);toast('Verrou Face ID activé')}
+  catch(e){toast('Face ID pas activé')}
+  renderSet()}
+async function lockOff(){
+  try{await faceId();lockId='';localStorage.removeItem('cl_lock');toast('Verrou désactivé')}catch(e){toast('Il faut ton Face ID pour enlever le verrou')}
+  renderSet()}
+/* On cache tout dès que l'appli passe en arrière-plan (l'aperçu du sélecteur d'applis reste flou) ; au retour, Face ID après 1 minute */
+document.addEventListener('visibilitychange',()=>{if(!lockId)return;
+  if(document.visibilityState==='hidden'){if(!document.documentElement.classList.contains('locked')){hiddenAt=Date.now();setLocked(true)}}
+  else if(hiddenAt&&Date.now()-hiddenAt<60000){hiddenAt=0;setLocked(false)}else hiddenAt=0});
+
+/* ---------- Simulateur voiture ---------- */
+function renderSim(){
+  const g=goalList()[0],v0=+S.cfg.saving||0,mx=Math.max(600,Math.ceil(v0*2/50)*50);
+  $('sim').innerHTML=`<label for="simV">Épargne par mois : <b id="simVv"></b></label><input type="range" id="simV" min="0" max="${mx}" step="10" value="${v0}" style="width:100%;accent-color:var(--band)">
+  <label for="simP">Coup de pouce ponctuel (prime, cadeau…)</label><input id="simP" inputmode="decimal" placeholder="0">
+  <div id="simOut" style="margin-top:12px"></div>`;simOut()}
+function simOut(){
+  const g=goalList()[0],v=+$('simV').value||0,p=Math.max(0,parseFloat(($('simP').value||'').replace(/\s/g,'').replace(',','.'))||0),v0=+S.cfg.saving||0,M=month();
+  $('simVv').textContent=eur(v,0);
+  const rest=Math.max(0,g.t-g.s),when=(r,x)=>r<=0?0:x>0?Math.ceil(r/x):Infinity,n=when(rest-p,v),n0=when(rest,v0);
+  const dt=n=>{const e=new Date();e.setMonth(e.getMonth()+n);return MN[e.getMonth()]+' '+e.getFullYear()};
+  const diff=n0===Infinity||n===Infinity?null:n0-n,viv=M.vivre+v0-v,envSum=S.cfg.env.reduce((s,e)=>s+(+e.b||0),0);
+  $('simOut').innerHTML=`<div class="calc">${rest-p<=0?`<p style="margin:0"><b>${esc(g.n)} : objectif atteint tout de suite !</b></p>`:n===Infinity?`<p style="margin:0"><b>Sans épargne, ${esc(g.n.toLowerCase())} n’arrive jamais.</b></p>`
+    :`<p style="margin:0 0 4px"><b>${esc(g.n)} (${eur(g.t,0)}) : ${dt(n)}</b></p><p class="muted" style="margin:0">${n} mois${diff?` · ${Math.abs(diff)} mois ${diff>0?'plus tôt':'plus tard'} qu’avec tes ${eur(v0,0)} actuels`:v===v0&&!p?' avec ton épargne actuelle':''}</p>`}
+    <div class="row" style="margin-top:8px"><span>Il te resterait pour vivre</span><span style="color:${viv<envSum?'var(--warn)':'inherit'}">${eur(viv,0)} / mois</span></div>
+    ${viv<envSum?`<p class="muted" style="margin:0">C’est moins que tes enveloppes (${eur(envSum,0)}) : il faudrait en baisser une.</p>`:''}</div>
+    ${v!==v0?`<button style="width:100%;margin-top:10px" data-act="simkeep" data-v="${v}">Garder ${eur(v,0)} par mois</button>`:''}`}
+document.addEventListener('input',e=>{if(e.target.id==='simV'||e.target.id==='simP')simOut()});
+
+/* ---------- Abonnements ---------- */
+const ABO=/netflix|spotify|deezer|disney|prime|canal|youtube|apple|icloud|google ?one|playstation|xbox|abonnement|basic ?fit|fitness|salle|forfait|free|sfr|orange|bouygues|sosh|red by|crunchyroll|adobe|chatgpt|claude/i;
+const isAbo=f=>f.abo!=null?!!f.abo:!!f.m||ABO.test(f.n||'');
 /* ---------- Défis manga : série, défis de la semaine, XP, badges ---------- */
 const addD=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return fmtD(d)};
 const mondayOf=s=>addD(s,-((parseD(s).getDay()+6)%7));
@@ -619,7 +692,7 @@ function renderHome(){
   const A=[];
   if(!M.m.saved&&M.Sv>0)A.push(beforePay?`<div class="alert warn"><span class="dot"></span><div><b>Épargne : dès ta paie</b>Ta paie arrive ${dayLabel(pay)}. Vire tes ${eur(M.Sv,0)} le jour même, avant de dépenser.<br><button data-act="saved">C'est déjà viré</button></div></div>`
     :`<div class="alert ${t0-pay>2*864e5?'hot':'warn'}"><span class="dot"></span><div><b>Mets tes ${eur(M.Sv,0)} de côté</b>Ta paie est arrivée : vire ton épargne maintenant, avant de dépenser. C'est le seul moyen sûr qu'elle existe à la fin du mois.<br><button data-act="saved">C'est viré</button></div></div>`);
-  M.fx.filter(x=>!x.paid&&x.f.j&&x.f.j>=d&&x.f.j-d<=2).forEach(x=>A.push(`<div class="alert warn"><span class="dot"></span><div><b>${esc(x.f.n)} : ${x.f.j===d?'aujourd’hui':x.f.j-d===1?'demain':'dans 2 jours'}</b>${eur(+x.f.a||0)} vont être prélevés. Coche-la dans Charges fixes quand c’est passé.</div></div>`));
+  M.fx.filter(x=>!x.paid&&x.f.j&&x.f.j>=d&&x.f.j-d<=2).forEach(x=>A.push(`<div class="alert warn"><span class="dot"></span><div><b>${esc(x.f.n)} : ${x.f.j===d?'aujourd’hui':x.f.j-d===1?'demain':'dans 2 jours'}</b>${eur(+x.f.a||0)} vont être prélevés.${isAbo(x.f)?' Tu t’en sers encore ? Sinon, résilie maintenant.':' Coche-la dans Charges fixes quand c’est passé.'}</div></div>`));
   (S.cfg.annual||[]).forEach(x=>{const I=annInfo(x);if(I.paid||I.inM>1)return;const miss=I.a-I.saved;
     A.push(`<div class="alert ${I.inM===0&&miss>0?'hot':'warn'}"><span class="dot"></span><div><b>${esc(x.n)} : ${eur(I.a,0)} ${I.inM?'le mois prochain':'ce mois-ci'}</b>${miss>0?`Ta réserve en couvre ${eur(I.saved,0)}. Il manque ${eur(miss,0)} : garde-les de côté.`:'Ta réserve couvre tout. Ajoute la dépense avec ce nom quand elle passe.'}</div></div>`)});
   if(d>=3&&M.card>0&&proj<0)A.push(`<div class="alert hot"><span class="dot"></span><div><b>Risque de rouge</b>Tu dépenses ${eur(daily,0)} par jour en moyenne. Pour finir à zéro, vise ${eur(Math.max(0,M.remain/left),0)} par jour max.</div></div>`);
@@ -738,6 +811,7 @@ function renderGoal(){
   $('goals').innerHTML=G.map(g=>{const rest=Math.max(0,g.t-g.s),mo=g.main&&S.cfg.saving>0?Math.ceil(rest/S.cfg.saving):0,end=new Date();end.setMonth(end.getMonth()+mo);
     return`<button class="goalrow" data-edit="goal:${esc(g.id)}"><div class="t"><b>${esc(g.n)}${g.main?'<span class="tag">reçoit l’épargne du mois</span>':''}</b><span>${eur(g.s,0)} / ${eur(g.t,0)}</span></div><div class="goal"><i style="width:${Math.min(100,g.s/g.t*100)}%"></i></div>
     <small>${!rest?'Objectif atteint. Bravo !':g.main?(S.cfg.saving>0?`Encore ${eur(rest,0)} : atteint vers ${MN[end.getMonth()]} ${end.getFullYear()} avec ${eur(+S.cfg.saving,0)} par mois.`:`Encore ${eur(rest,0)}.`):`Encore ${eur(rest,0)}. Ajoute des apports ponctuels.`}</small></button>`}).join('')+`<button class="soft addrow" data-edit="goal:new">+ Ajouter un objectif</button>`;
+  renderSim();
   const si=tierOf(SAV,saved);
   $('ladSav').innerHTML=SAV.map((t,i)=>`<div class="rung${i===si?' on':i>si?' lock':''}"><svg viewBox="0 0 200 200">${spirit('ls'+i,SAV,i,INK)}</svg><div><b>${esc(t.n)}</b><span class="muted">${i>si?`À partir de ${eur(t.min,0)}`:i===si?'Ta forme actuelle':'Débloqué'}</span></div><span class="k">${t.k}</span></div>`).join('');
   const ks=[...new Set([...Object.keys(S.months),...S.tx.map(t=>t.d.slice(0,7))])].filter(k=>k<=mkey()).sort().reverse().slice(0,12);
@@ -769,7 +843,7 @@ function renderBud(){
   $('budInc').innerHTML=INC.map(([k,l])=>erow('inc:'+k,l,eur(+inc[k]||0))).join('')+erow('mt','Tickets resto reçus',eur(+M.tickets||0));
   const sg=subs();
   $('budFixed').innerHTML=sg.map(x=>`<div class="subs"><b>Abonnement repéré ?</b> « ${esc(x.n)} » : ${eur(x.a)} chaque mois, vers le ${x.j}.<div class="flex"><button data-act="subadd" data-k="${esc(x.k)}">L’ajouter aux charges fixes</button><button class="soft" data-act="subno" data-k="${esc(x.k)}">Non</button></div></div>`).join('')+
-    S.cfg.fixed.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j||99)-(b.f.j||99)).map(({f,i})=>erow('fx:'+i,esc(f.n)+(f.j?` <small class="muted">le ${f.j}</small>`:''),eur(+f.a||0))).join('')+`<div class="row" style="border-top:2px solid var(--edge);margin-top:2px;padding-top:10px"><span><b>Total</b></span><span>${eur(M.F)}</span></div><button class="soft addrow" data-edit="fx:new">+ Ajouter une charge</button>`;
+    S.cfg.fixed.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j||99)-(b.f.j||99)).map(({f,i})=>erow('fx:'+i,esc(f.n)+(f.j?` <small class="muted">le ${f.j}</small>`:'')+(isAbo(f)?' <small title="Rappel 2 jours avant">🔔</small>':''),eur(+f.a||0))).join('')+`<div class="row" style="border-top:2px solid var(--edge);margin-top:2px;padding-top:10px"><span><b>Total</b></span><span>${eur(M.F)}</span></div><button class="soft addrow" data-edit="fx:new">+ Ajouter une charge</button>`;
   const AN=S.cfg.annual||[];
   $('budAnn').innerHTML=(AN.length?'':'<p class="muted" style="margin:0 0 6px">Rien pour l’instant. Ajoute ce que tu paies une ou deux fois par an.</p>')+AN.map((x,i)=>({x,i,I:annInfo(x)})).sort((a,b)=>a.I.next-b.I.next).map(({x,i,I})=>erow('an:'+i,esc(x.n)+`<small class="muted" style="display:block;font-weight:700">en ${MN[x.mo-1]} · ${I.paid?'payée ✓':`${eur(I.saved,0)} mis de côté sur ${eur(I.a,0)}`}</small>`,`${eur(I.a,0)} <small>· ${eur(I.a/12)}/mois</small>`)).join('')+(AN.length?`<div class="row" style="border-top:2px solid var(--edge);margin-top:2px;padding-top:10px"><span><b>Mis de côté chaque mois</b></span><span>${eur(M.Pr)}</span></div>`:'')+`<button class="soft addrow" data-edit="an:new">+ Ajouter une dépense de l’année</button>`;
   $('budEnv').innerHTML=S.cfg.env.map((e,i)=>{const sp=M.by[e.id]||0;return erow('en:'+i,esc(e.n),`${eur(+e.b||0)}${isNext?'':` <small>· dépensé ${eur(sp,0)}</small>`}`,colorOf(e.id))}).join('')+`<button class="soft addrow" data-edit="en:new">+ Ajouter une enveloppe</button>`;
@@ -779,7 +853,7 @@ function editSpec(key){
   const[k,a]=key.split(':'),bk=view==='bud'&&bM?bM:mkey(),M=month(bk),inc=M.m.inc||S.cfg.income;
   if(k==='inc')return{t:INC.find(x=>x[0]===a)[1]+' de '+mlabel(bk),v:+inc[a]||0,help:'Le nouveau montant sert aussi pour les mois suivants.'};
   if(k==='mt')return{t:'Tickets resto reçus en '+mlabel(bk),v:+M.tickets||0,help:'Le montant crédité sur ta carte ticket resto ce mois-là.'};
-  if(k==='fx'){const f=a==='new'?null:S.cfg.fixed[+a];return{t:f?'Modifier la charge':'Nouvelle charge',name:f?f.n:'',ph:'Ex : Assurance',v:f?+f.a:'',day:f&&f.j?f.j:'',del:!!f,nl:'Nom',vl:'Montant par mois'}}
+  if(k==='fx'){const f=a==='new'?null:S.cfg.fixed[+a];return{t:f?'Modifier la charge':'Nouvelle charge',name:f?f.n:'',ph:'Ex : Assurance',v:f?+f.a:'',day:f&&f.j?f.j:'',abo:f?isAbo(f):false,del:!!f,nl:'Nom',vl:'Montant par mois'}}
   if(k==='en'){const e=a==='new'?null:S.cfg.env[+a];return{t:e?'Modifier l’enveloppe':'Nouvelle enveloppe',name:e?e.n:'',ph:'Ex : Sorties',v:e?+e.b:'',del:!!e,nl:'Nom',vl:'Budget par mois',help:e?'Supprimer l’enveloppe ne supprime pas ses dépenses : elles passent dans « Autre ».':''}}
   if(k==='an'){const x=a==='new'?null:(S.cfg.annual||[])[+a];return{t:x?'Modifier la dépense de l’année':'Dépense de l’année',name:x?x.n:'',nl:'Nom (comme sur ton relevé)',ph:'Ex : Assurance auto',v:x?+x.a:'',vl:'Montant pour l’année',mo:x?x.mo:new Date().getMonth()+1,del:!!x,help:'Si tu paies en plusieurs fois, mets le total de l’année. Une dépense au même nom sera payée avec ta réserve, pas comptée dans le mois.'}}
   if(k==='bank'){const b=S.bank;return{t:'Solde de ton compte',v:b?Math.abs(b.v):'',vl:'Ce qu’il y a sur ton compte courant maintenant',neg:b?b.v<0:false,help:'Regarde ton appli bancaire. Cailloux retire ensuite ce qui va encore sortir d’ici ta paie.'}}
@@ -795,6 +869,7 @@ function openEdit(key){
   <label for="eV">${p.vl||'Montant'}</label><input id="eV" inputmode="decimal" value="${fmt(p.v)}" placeholder="0">
   ${p.day!==undefined?`<label for="eJ">Jour du prélèvement (1 à 31)</label><input id="eJ" inputmode="numeric" value="${p.day}" placeholder="Ex : 5">`:''}
   ${p.mo!==undefined?`<label for="eM">Mois où tu la paies</label><select id="eM">${MN.map((m,i)=>`<option value="${i+1}"${i+1===p.mo?' selected':''}>${m}</option>`).join('')}</select>`:''}
+  ${p.abo!==undefined?`<label class="ckline"><input type="checkbox" id="eAbo"${p.abo?' checked':''}>C’est un abonnement : préviens-moi 2 jours avant</label>`:''}
   ${p.neg!==undefined?`<label class="ckline"><input type="checkbox" id="eNeg"${p.neg?' checked':''}>Je suis à découvert (solde négatif)</label>`:''}
   ${p.v2!==undefined?`<label for="eV2">${p.v2l}</label><input id="eV2" inputmode="decimal" value="${fmt(p.v2)}" placeholder="0">`:''}
   ${p.help?`<p class="muted" style="margin:8px 0 0">${esc(p.help)}</p>`:''}
@@ -808,8 +883,8 @@ function saveEdit(){
   if(k==='inc'){M.inc={...(M.inc||S.cfg.income)};M.inc[a]=Math.max(0,v);S.cfg.income={...M.inc}}
   else if(k==='mt'){M.tickets=Math.max(0,v);S.cfg.tickets=Math.max(0,v)}
   else if(k==='fx'){if(!nm){toast('Donne un nom à la charge');return}const j=parseInt($('eJ').value,10),jj=j>=1&&j<=31?j:undefined;
-    if(a==='new'){let id='f-'+(normL(nm)||'x').replace(/ /g,'-');while(S.cfg.fixed.some(f=>f.id===id))id+='2';const f={id,n:nm,a:Math.max(0,v)};if(jj)f.j=jj;S.cfg.fixed.push(f)}
-    else{const f=S.cfg.fixed[+a];Object.assign(f,{n:nm,a:Math.max(0,v)});if(jj)f.j=jj;else delete f.j}}
+    if(a==='new'){let id='f-'+(normL(nm)||'x').replace(/ /g,'-');while(S.cfg.fixed.some(f=>f.id===id))id+='2';const f={id,n:nm,a:Math.max(0,v),abo:!!($('eAbo')&&$('eAbo').checked)};if(jj)f.j=jj;S.cfg.fixed.push(f)}
+    else{const f=S.cfg.fixed[+a];Object.assign(f,{n:nm,a:Math.max(0,v),abo:!!($('eAbo')&&$('eAbo').checked)});if(jj)f.j=jj;else delete f.j}}
   else if(k==='en'){if(!nm){toast('Donne un nom à l’enveloppe');return}if(a==='new')S.cfg.env.push({id:'e'+uid().slice(0,6),n:nm,b:Math.max(0,v)});else Object.assign(S.cfg.env[+a],{n:nm,b:Math.max(0,v)})}
   else if(k==='an'){if(!nm){toast('Donne un nom');return}const mo=+$('eM').value||1,L=S.cfg.annual=[...(S.cfg.annual||[])];
     if(a==='new')L.push({id:'a-'+uid().slice(0,6),n:nm,a:Math.max(0,v),mo,c:mkey()});else L[+a]={...L[+a],n:nm,a:Math.max(0,v),mo}}
@@ -837,7 +912,7 @@ function showRanks(){
   <p class="muted" style="margin-top:4px">Il change selon ce qu’il te reste pour vivre ce mois-ci.</p><div class="ladder">${ACC.map((t,i)=>`<div class="rung${i===ai?' on':''}"><svg viewBox="0 0 200 200">${spirit('lr'+i,ACC,i,INK)}</svg><div><b>${esc(t.n)}</b><span class="muted">${i?(ACC[i+1]?`De ${eur(t.min,0)} à ${eur(ACC[i+1].min,0)}`:`${eur(t.min,0)} et plus`):'Dans le rouge'}${i===ai?' · maintenant':''}</span></div><span class="k">${t.k}</span></div>`).join('')}</div>`;
   $('sheet').classList.add('open');
 }
-const RAP=[['dim','Résumé du dimanche soir','Ce que tu as dépensé dans la semaine.'],['ep','Rappel d’épargne','Le jour de ta paie, puis 2 et 5 jours après tant que ce n’est pas fait.'],['rouge','Alerte rouge','Si tu passes dans le rouge, ou si ton rythme t’y emmène.']];
+const RAP=[['dim','Résumé du dimanche soir','Ce que tu as dépensé dans la semaine.'],['ep','Rappel d’épargne','Le jour de ta paie, puis 2 et 5 jours après tant que ce n’est pas fait.'],['rouge','Alerte rouge','Si tu passes dans le rouge, ou si ton rythme t’y emmène.'],['abo','Avant un abonnement','2 jours avant chaque prélèvement marqué 🔔 dans Budget, pour résilier à temps.']];
 function renderSet(){
   $('setAuto').innerHTML=autoHtml();
   const rap=(clCfg&&clCfg.rap)||{},notifOk=clCfg&&(clCfg.tokens||[]).length;
@@ -845,6 +920,7 @@ function renderSet(){
   <p class="muted" style="margin-bottom:0">${notifOk?'Les rappels partent de ton script Google : lance une fois la fonction <b>installerRappels</b> dans ton projet Apps Script.':'Active d’abord les notifications (rubrique au-dessus).'}</p>`;
   $('setAcc').innerHTML=user?`<p style="margin-top:0">Connecté : <b>${esc(user.email)}</b>. Ton budget est synchronisé entre Safari et l'appli installée.</p><button class="ghost" data-act="logout">Se déconnecter</button>`
     :`<p style="margin-top:0">Pas connecté : tes données restent sur ce téléphone.</p><button data-act="showlogin">Se connecter avec mon compte Yosha</button>`;
+  $('setAcc').innerHTML+=`<h3 style="margin:16px 0 4px">Verrou Face ID</h3><label class="toggle"><span>Demander Face ID pour ouvrir Cailloux<br><small class="muted">Sur ce téléphone. Après 1 minute hors de l’appli, Cailloux se verrouille.${user?' En secours : ton mot de passe.':' Connecte-toi d’abord.'}</small></span><input type="checkbox" data-lock="1"${lockId?' checked':''}${user&&canLock()?'':' disabled'}></label>`;
   $('setAcc').innerHTML+=`<div class="flex" style="margin-top:14px;justify-content:space-between;flex-wrap:wrap"><span class="muted">Cailloux version ${APP_V}</span><button class="soft" data-act="chkupd">Chercher une mise à jour</button></div>`;
 }
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -982,6 +1058,10 @@ document.addEventListener('click',ev=>{
   if(a==='copylink'){const l=myLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const r=document.createRange();r.selectNodeContents($('myLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Lien sélectionné : copie-le')})}
   if(a==='newsok'){closeSheet();setTimeout(()=>{maybeRecap();celebrate()},500)}
   if(a==='badges')showBadges();
+  if(a==='unlock')unlock();
+  if(a==='lockpw'){$('lockPw').style.display='';$('lockP').focus()}
+  if(a==='lockpwgo')unlockPw();
+  if(a==='simkeep'){S.cfg.saving=+b.dataset.v||0;save();render();toast('Épargne : '+eur(S.cfg.saving,0)+' par mois')}
   if(a==='saved'){const k=mkey();S.months[k]={...(S.months[k]||{}),saved:true};S.car.saved=(S.car.saved||0)+(+S.cfg.saving||0);save();render();toast(`${eur(+S.cfg.saving,0)} ajoutés à ta cagnotte ${S.cfg.car.label.toLowerCase()}`)}
   if(a==='gadd'){const v=parseFloat(($('gAdd').value||'').replace(',','.')),gid=$('gSel')?$('gSel').value:'car';if(v>0){if(gid==='car')S.car.saved=(+S.car.saved||0)+v;else S.car.extra={...(S.car.extra||{}),[gid]:(+(S.car.extra||{})[gid]||0)+v};save();render();toast(`+${eur(v)} pour « ${goalList().find(g=>g.id===gid).n} »`)}}
 });
@@ -990,6 +1070,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&draft)closeSheet();if(e.key==='Enter'&&draft&&draft.edit&&e.target.tagName==='INPUT'){e.preventDefault();return saveEdit()}if(e.key==='Enter'&&!draft&&e.target.classList&&e.target.classList.contains('tx')){e.target.click();return}if(e.key==='Enter'&&draft&&e.target.tagName==='INPUT'&&e.target.type!=='date'){e.preventDefault();if(draft.auto)S.seen=[...S.seen.slice(-200),draft.auto];commit()}});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.lock){t.checked?lockOn():lockOff();return}
   if(t.dataset.rap){if(!user||!fbDb)return;const rap={...((clCfg&&clCfg.rap)||{}),[t.dataset.rap]:t.checked};clCfg={...(clCfg||{}),rap};fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({rap},{merge:true}).then(()=>toast(t.checked?'Rappel activé':'Rappel désactivé')).catch(()=>toast('Pas enregistré : vérifie ta connexion'));return}
   if(t.dataset.cfg==='hook'){const v=t.value.trim();if(v&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){toast('L’adresse doit commencer par https://script.google.com et finir par /exec');return}S.cfg.hook=v;save();if(user&&fbDb){clCfg={...(clCfg||{}),hook:v};fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({hook:v},{merge:true}).catch(()=>{})}renderSet()}
 });
@@ -1010,7 +1091,7 @@ function pushSt(){
   if(!user||!fbDb||!clCfg)return;
   const M=month(),now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),np=payday(nextKey(M.k)),left=Math.max(1,Math.round((np-t0)/864e5)),daily=M.card/Math.max(1,now.getDate());
   const[w0,w1]=weekRange(0),[p0,p1]=weekRange(1),sum=(a,b)=>S.tx.filter(t=>t.d>=a&&t.d<=b&&t.p!=='ticket'&&!t.in&&!fixMatch(t)).reduce((s,t)=>s+t.a,0),r2=x=>Math.round(x*100)/100;
-  const st={k:M.k,remain:r2(M.remain),proj:r2(M.remain-daily*(left-1)),saved:!!M.m.saved,sv:M.Sv,pay:fmtD(payday(M.k)),npay:fmtD(np),wk:w0,tw:r2(sum(w0,w1)),lw:r2(sum(p0,p1)),at:Date.now()};
+  const st={k:M.k,remain:r2(M.remain),proj:r2(M.remain-daily*(left-1)),saved:!!M.m.saved,sv:M.Sv,pay:fmtD(payday(M.k)),npay:fmtD(np),wk:w0,tw:r2(sum(w0,w1)),lw:r2(sum(p0,p1)),abo:S.cfg.fixed.filter(f=>f.j&&isAbo(f)).map(f=>({id:f.id,n:f.n,a:r2(+f.a||0),j:f.j})),at:Date.now()};
   fbDb.collection('users').doc(user.uid).collection('clpush').doc('cfg').set({st},{merge:true}).catch(()=>{});
 }
 function save(){S.stamp=Date.now();lsSave();clearTimeout(stT);stT=setTimeout(pushSt,2500);if(docRef){setSave('Sauvegarde…');clearTimeout(pushT);pushT=setTimeout(push,700)}else setSave('Sur ce téléphone')}
@@ -1048,6 +1129,8 @@ function loadFb(){
 }
 async function resetPw(){const e=$('lE').value.trim();if(!e){$('lErr').textContent='Écris ton e-mail, puis appuie sur « Mot de passe oublié ».';return}
   try{await fbAuth.sendPasswordResetEmail(e);$('lErr').textContent='E-mail envoyé. Regarde ta boîte de réception.'}catch(x){$('lErr').textContent=ERR[x.code]||'Impossible d\'envoyer l\'e-mail.'}}
+$('lockP').addEventListener('keydown',e=>{if(e.key==='Enter')unlockPw()});
+$('lockChar').innerHTML=spirit('lk',ACC,3,'#ffffff');
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!fbAuth)return;$('lGo').disabled=true;$('lErr').textContent='';
   try{await fbAuth.signInWithEmailAndPassword($('lE').value.trim(),$('lP').value)}catch(x){$('lErr').textContent=ERR[x.code]||'Connexion impossible ('+(x.code||'erreur')+').'}
   $('lGo').disabled=false});
