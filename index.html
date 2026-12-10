@@ -133,11 +133,11 @@ input,select{font:16px Nunito,sans-serif;font-weight:700;width:100%;padding:11px
 input:focus,select:focus{border-color:var(--edge)}
 label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
 .nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;max-width:536px;margin:auto;background:var(--card);border:2.5px solid var(--edge);border-radius:24px;box-shadow:4px 4px 0 var(--edge);padding:4px 6px}
-.nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
-.nav button{background:none;border:0;color:var(--mute);font-size:11.5px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.nav .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 64px repeat(3,minmax(0,1fr));align-items:center}
+.nav button{background:none;border:0;color:var(--mute);font-size:10.5px;letter-spacing:-.2px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
 .nav button.on{color:var(--ink)}.nav button.on svg{stroke:var(--band)}
 .nav svg{width:24px;height:24px}
-.nav .plus{background:var(--hot);color:#fff;width:60px;height:60px;border-radius:18px;margin:-22px auto 0;border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);font:400 34px/1 var(--disp);justify-content:center;transform:rotate(-4deg)}
+.nav .plus{background:var(--hot);color:#fff;width:58px;height:58px;border-radius:18px;margin:-22px auto 0;border:2.5px solid var(--edge);box-shadow:3px 3px 0 var(--edge);font:400 34px/1 var(--disp);justify-content:center;transform:rotate(-4deg)}
 .sheet{position:fixed;inset:0;background:rgba(8,10,30,.55);display:none;align-items:flex-end;z-index:9}
 .sheet.open{display:flex}
 .sheet .pane{background:var(--card);width:100%;max-width:560px;margin:auto auto 0;border-radius:26px 26px 0 0;border:2.5px solid var(--edge);border-bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
@@ -167,6 +167,13 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 #upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;max-width:536px;margin:auto;background:var(--hot);color:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:4px 4px 0 var(--edge);font-weight:800}
 #upd span{flex:1}#upd button{background:#fff;color:var(--hot);padding:8px 12px;min-height:40px}#upd .x{background:none;border:0;color:#fff;padding:8px}
 .news{padding-left:20px}.news li{margin-bottom:8px}
+/* Raccourcis de l'accueil */
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{display:block;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--edge);border-radius:16px;box-shadow:3px 3px 0 var(--edge);padding:10px 12px;min-height:0}
+.mini small{display:block;color:var(--mute);font-weight:800;font-size:12px}.mini b{display:block;font:400 22px/1.15 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini span{display:block;font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini.red b{color:var(--hot)}
+.more{width:100%;background:var(--bg);color:var(--ink);margin-bottom:10px}
 /* Verrou */
 #lock{display:none;position:fixed;inset:0;z-index:60;background:var(--band);color:#fff;align-items:center;justify-content:center;padding:24px}
 .locked #lock{display:flex}.locked body>:not(#lock){visibility:hidden}
@@ -245,16 +252,25 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
     </div>
     <section style="margin-top:14px"><div class="quick" id="quick"></div></section>
     <section id="alerts" style="margin-top:10px"></section>
-    <section><h2>Défis de la semaine</h2><p class="intro">Reste sous ton budget du jour et gagne des défis pour monter de niveau.</p><div class="card dojo" id="dojo"></div></section>
-    <section><h2>Solde prévu</h2><div class="card bank" id="bank"></div></section>
+    <section><div class="minis" id="minis"></div></section>
+    <section><h2>Mes enveloppes</h2><div class="card" id="envs"></div></section>
+  </div>
+
+  <div class="view" id="v-dojo">
+    <section style="margin-top:4px"><h2>Défis de la semaine</h2><p class="intro">Reste sous ton budget du jour et gagne des défis pour monter de niveau.</p><div class="card dojo" id="dojo"></div></section>
+    <section><h2>Mes badges</h2><div class="badges" id="dojoBadges"></div></section>
+    <section><h2>Les niveaux</h2><div class="card" id="dojoLv"></div></section>
+  </div>
+
+  <div class="view" id="v-cpt">
+    <section style="margin-top:4px"><h2>Solde prévu</h2><div class="card bank" id="bank"></div></section>
     <section class="kpis" id="kpis"></section>
     <section><h2 id="fxTitle">Charges fixes</h2><p class="intro">Coche une charge quand elle est passée sur ton compte.</p><div class="card" id="fxList"></div></section>
-    <section><h2>Mes enveloppes</h2><p class="intro">Touche une enveloppe pour voir ses dépenses.</p><div class="card" id="envs"></div></section>
-    <section><h2>Ta semaine</h2><div class="card" id="week"></div></section>
   </div>
 
 <div class="view" id="v-hist">
-    <section style="margin-top:4px">
+    <section style="margin-top:4px"><h2>Ta semaine</h2><div class="card" id="week"></div></section>
+    <section>
       <div class="card" style="margin-bottom:14px"><div class="fxhead"><span>6 derniers mois</span><span>touche un mois</span></div><div id="hChart"></div></div>
       <div class="mnav"><button data-act="hprev" aria-label="Mois précédent">‹</button><div><b id="hTitle"></b><small id="hSum"></small></div><button data-act="hnext" aria-label="Mois suivant">›</button></div>
       <div class="chips scroll" id="hCats"></div>
@@ -301,7 +317,9 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <nav class="nav"><div class="in">
   <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Mois</button>
   <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Dépenses</button>
+  <button data-v="dojo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c.6 3.6 5 5.2 5 10.2a5 5 0 0 1-10 0c0-2.6 1.6-3.8 2-5.7 1 1 1.6 1.8 2.6 2.1.2-2.2-.6-4.4.4-6.6z"/></svg>Dojo</button>
   <button class="plus" id="addBtn" aria-label="Ajouter une dépense"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" style="width:28px;height:28px"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="cpt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg>Compte</button>
   <button data-v="goal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 6-7 12-7-12z"/><path d="M5 9h14"/></svg>Épargne</button>
   <button data-v="bud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/><path d="M7 6V4h10v2"/></svg>Budget</button>
 </div></nav>
@@ -325,7 +343,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
 const APP_V='15';
-const NEWS={'15':['Verrou Face ID : roue dentée → Compte. Cailloux se verrouille après 1 minute hors de l’appli.','Épargne → Simulateur : bouge le curseur pour voir quand tu auras ta voiture.','Abonnements marqués 🔔 dans Budget : une notification 2 jours avant le prélèvement (nouveau script Google à coller une fois).'],'14':['Paiements Apple Pay rangés tout seuls : Cailloux retient l’enveloppe de chaque magasin (Carrefour City, Total…). Change-la une fois, il s’en souviendra.','Budget → Dépenses de l’année : assurance, impôts, Noël… Un douzième est mis de côté chaque mois, avec une alerte le mois d’avant.','Ton caillou réagit à chaque dépense : il saute de joie si ça passe, il grimace si c’est gros.'],'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const NEWS={'15':['Accueil allégé : l’essentiel en haut, et 2 nouveaux onglets. Dojo pour tes défis, ta série et tes badges. Compte pour le solde prévu et les charges à cocher. « Ta semaine » est passée dans Dépenses.','Verrou Face ID : roue dentée → Compte. Cailloux se verrouille après 1 minute hors de l’appli.','Épargne → Simulateur : bouge le curseur pour voir quand tu auras ta voiture.','Abonnements marqués 🔔 dans Budget : une notification 2 jours avant le prélèvement (nouveau script Google à coller une fois).'],'14':['Paiements Apple Pay rangés tout seuls : Cailloux retient l’enveloppe de chaque magasin (Carrefour City, Total…). Change-la une fois, il s’en souviendra.','Budget → Dépenses de l’année : assurance, impôts, Noël… Un douzième est mis de côté chaque mois, avec une alerte le mois d’avant.','Ton caillou réagit à chaque dépense : il saute de joie si ça passe, il grimace si c’est gros.'],'13':['Défis de la semaine : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -585,21 +603,21 @@ function dojo(){
   const D={td,days,streak:run,max,good,todaySp:dm[td]||0,todayAl:allow(td),cur,wins,xp,lv,green:past.filter(k=>month(k).remain>=0).length,sav3};
   D.badges=BADGES.filter(b=>b.ok(D)).map(b=>b.n);return D;
 }
+function renderMinis(M,D){
+  const bf=bankForecast(),fx=M.fx,done=fx.filter(x=>x.paid).length,nx=fx.filter(x=>!x.paid).sort((a,b)=>(a.f.j||99)-(b.f.j||99))[0],won=D.cur.filter(c=>c.won).length;
+  $('minis').innerHTML=`<button class="mini" data-v="dojo"><small>Dojo · niv. ${D.lv+1}</small><b>🔥 ${D.streak} jour${D.streak>1?'s':''}</b><span>Défis : ${won}/${D.cur.length} réussis ›</span></button>
+  <button class="mini${bf&&!bf.stale&&bf.end<0?' red':''}" data-v="cpt"><small>Compte · veille de paie</small><b>${bf&&!bf.stale?eur(bf.end,0):'À saisir'}</b><span>${bf&&!bf.stale?'':bf?'Solde à mettre à jour · ':'Entre ton solde · '}Charges ${done}/${fx.length}${nx?' · '+esc(nx.f.n):''} ›</span></button>`}
 function renderDojo(D){
   const nx=LVL[D.lv+1],pc=nx?(D.xp-LVL[D.lv])/(nx-LVL[D.lv])*100:100,okT=D.todaySp<=D.todayAl;
-  $('dojo').innerHTML=`<div class="top"><button class="lvb" data-act="badges" aria-label="Voir mes badges"><span class="lv">Niv. ${D.lv+1}</span><span><b>${LVN[D.lv]}</b><small>${D.badges.length}/${BADGES.length} badges · voir</small></span></button>
+  $('dojo').innerHTML=`<div class="top"><div class="lvb"><span class="lv">Niv. ${D.lv+1}</span><span><b>${LVN[D.lv]}</b><small>${D.badges.length}/${BADGES.length} badges · meilleure série ${D.max} j</small></span></div>
     <div class="fire"><b>🔥 ${D.streak}</b><small>jour${D.streak>1?'s':''} de suite</small></div></div>
     <div class="xp"><i style="width:${Math.max(3,pc)}%"></i></div><div class="xpt">${D.xp} XP${nx?` · encore ${nx-D.xp} XP pour devenir ${LVN[D.lv+1]}`:' · niveau maximum'}</div>
     <div class="today">${okT?'✓':'✗'} Aujourd’hui : <b>${eur(D.todaySp)}</b> dépensés sur <b>${eur(D.todayAl,0)}</b> autorisés${okT?' : la série continue.':' : la série repartira demain.'}</div>`+
     D.cur.map(c=>{const st=c.won?'won':c.r.fail?'fail':'';return`<div class="ch ${st}"><span class="ic">${c.won?'✅':c.r.fail?'❌':'⚔️'}</span><div class="n"><b>${esc(c.x.t)}</b><small>${esc(c.x.d)} · ${esc(c.r.txt)}</small><div class="bar"><i style="width:${Math.max(3,c.r.p*100)}%"></i></div></div><span class="xpb">${c.won?'+50 XP ✓':'+50 XP'}</span></div>`}).join('')+
     '<p class="muted" style="margin:8px 0 0;font-size:13px">+10 XP par jour sous ton budget du jour · nouveaux défis chaque lundi.</p>';
+  $('dojoBadges').innerHTML=BADGES.map(b=>{const on=D.badges.includes(b.n);return`<div class="badge${on?'':' lock'}"><span class="e">${b.e}</span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`}).join('');
+  $('dojoLv').innerHTML=LVN.map((n,i)=>`<div class="row"><span>${i===D.lv?'<b>➜ ':''}${i+1}. ${n}${i===D.lv?'</b>':''}</span><span>${LVL[i]} XP</span></div>`).join('');
 }
-function showBadges(){const D=dojo();draft={};
-  $('pane').innerHTML=`<div class="flex" style="justify-content:space-between"><h2 style="margin:0">Mes badges</h2><button class="x" data-act="close" aria-label="Fermer">✕</button></div>
-  <p class="muted" style="margin-top:4px">Niveau ${D.lv+1} : ${LVN[D.lv]} · ${D.xp} XP · meilleure série : ${D.max} jour${D.max>1?'s':''} · ${D.wins.length} défi${D.wins.length>1?'s':''} réussi${D.wins.length>1?'s':''}</p>
-  <div class="badges">${BADGES.map(b=>{const on=D.badges.includes(b.n);return`<div class="badge${on?'':' lock'}"><span class="e">${b.e}</span><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`}).join('')}</div>
-  <h3>Les niveaux</h3>${LVN.map((n,i)=>`<div class="row"><span>${i===D.lv?'<b>➜ ':''}${i+1}. ${n}${i===D.lv?'</b>':''}</span><span>${LVL[i]} XP</span></div>`).join('')}`;
-  $('sheet').classList.add('open')}
 /* Fêtes : défi gagné, niveau, badge. On ne compare qu'aux 2 dernières semaines. */
 function celebrate(){
   if(draft||$('sheet').classList.contains('open'))return;
@@ -647,7 +665,7 @@ function maybeRecap(){
   S.lastRecap=pk;save();showRecap(pk,true)}
 
 /* ---------- home ---------- */
-let celT=0,reactT=0,pendReact=null;
+let allAl=false,celT=0,reactT=0,pendReact=null;
 /* Après une dépense : le caillou grimace si c'est gros, saute de joie si ça passe */
 function react(t){
   if(!t||t.in||t.p==='ticket'||fixMatch(t)||t.d!==today())return;
@@ -692,16 +710,16 @@ function renderHome(){
   const A=[];
   if(!M.m.saved&&M.Sv>0)A.push(beforePay?`<div class="alert warn"><span class="dot"></span><div><b>Épargne : dès ta paie</b>Ta paie arrive ${dayLabel(pay)}. Vire tes ${eur(M.Sv,0)} le jour même, avant de dépenser.<br><button data-act="saved">C'est déjà viré</button></div></div>`
     :`<div class="alert ${t0-pay>2*864e5?'hot':'warn'}"><span class="dot"></span><div><b>Mets tes ${eur(M.Sv,0)} de côté</b>Ta paie est arrivée : vire ton épargne maintenant, avant de dépenser. C'est le seul moyen sûr qu'elle existe à la fin du mois.<br><button data-act="saved">C'est viré</button></div></div>`);
-  M.fx.filter(x=>!x.paid&&x.f.j&&x.f.j>=d&&x.f.j-d<=2).forEach(x=>A.push(`<div class="alert warn"><span class="dot"></span><div><b>${esc(x.f.n)} : ${x.f.j===d?'aujourd’hui':x.f.j-d===1?'demain':'dans 2 jours'}</b>${eur(+x.f.a||0)} vont être prélevés.${isAbo(x.f)?' Tu t’en sers encore ? Sinon, résilie maintenant.':' Coche-la dans Charges fixes quand c’est passé.'}</div></div>`));
+  M.fx.filter(x=>!x.paid&&x.f.j&&x.f.j>=d&&x.f.j-d<=2).forEach(x=>A.push(`<div class="alert warn"><span class="dot"></span><div><b>${esc(x.f.n)} : ${x.f.j===d?'aujourd’hui':x.f.j-d===1?'demain':'dans 2 jours'}</b>${eur(+x.f.a||0)} vont être prélevés.${isAbo(x.f)?' Tu t’en sers encore ? Sinon, résilie maintenant.':' Coche-la dans l’onglet Compte quand c’est passé.'}</div></div>`));
   (S.cfg.annual||[]).forEach(x=>{const I=annInfo(x);if(I.paid||I.inM>1)return;const miss=I.a-I.saved;
     A.push(`<div class="alert ${I.inM===0&&miss>0?'hot':'warn'}"><span class="dot"></span><div><b>${esc(x.n)} : ${eur(I.a,0)} ${I.inM?'le mois prochain':'ce mois-ci'}</b>${miss>0?`Ta réserve en couvre ${eur(I.saved,0)}. Il manque ${eur(miss,0)} : garde-les de côté.`:'Ta réserve couvre tout. Ajoute la dépense avec ce nom quand elle passe.'}</div></div>`)});
   if(d>=3&&M.card>0&&proj<0)A.push(`<div class="alert hot"><span class="dot"></span><div><b>Risque de rouge</b>Tu dépenses ${eur(daily,0)} par jour en moyenne. Pour finir à zéro, vise ${eur(Math.max(0,M.remain/left),0)} par jour max.</div></div>`);
   S.cfg.env.forEach(e=>{const s=M.by[e.id]||0;if(e.b>0&&s>=e.b*.8){const over=s>e.b;A.push(`<div class="alert ${over?'hot':'warn'}"><span class="dot"></span><div><b>${esc(e.n)} : ${Math.round(s/e.b*100)} %</b>${over?`Dépassé de ${eur(s-e.b)}. Ça sort du reste de ton budget.`:`Il te reste ${eur(e.b-s)} dans cette enveloppe.`}</div></div>`)}});
   if(!A.length)A.push(`<div class="alert ok"><span class="dot"></span><div><b>Tout roule</b>Aucune enveloppe en danger, et ton épargne est faite.</div></div>`);
   const tb=ticketBalance();
-  renderFx(M,d);renderBank();renderQuick();renderDojo(dojo());if(pendReact){const pr=pendReact;setTimeout(()=>react(pr),300)}clearTimeout(celT);celT=setTimeout(celebrate,1500);
+  renderFx(M,d);renderBank();renderQuick();const DJ=dojo();renderDojo(DJ);renderMinis(M,DJ);if(pendReact){const pr=pendReact;setTimeout(()=>react(pr),300)}clearTimeout(celT);celT=setTimeout(celebrate,1500);
   const bf=bankForecast();if(bf&&!bf.stale&&bf.end<0)A.unshift(`<div class="alert hot"><span class="dot"></span><div><b>Découvert en vue</b>À ce rythme, ton compte sera à ${eur(bf.end,0)} la veille de ta paie. Pour l’éviter : ${eur(Math.max(0,bf.perDay),0)} par jour maximum.</div></div>`);
-  $('alerts').innerHTML=A.join('');
+  $('alerts').innerHTML=(allAl||A.length<=3?A:A.slice(0,2)).join('')+(!allAl&&A.length>3?`<button class="more" data-act="moreal">Voir ${A.length-2} autres alertes</button>`:'');
   $('kpis').innerHTML=`<div class="kpi"><div class="muted">Revenus</div><div class="big">${eur(M.R,0)}</div></div><div class="kpi"><div class="muted">Dépensé</div><div class="big">${eur(M.card,0)}</div></div><div class="kpi"><div class="muted">Tickets resto</div><div class="big">${eur(tb,0)}</div></div>`;
   const envIds=new Set(S.cfg.env.map(e=>e.id));
   $('envs').innerHTML=(S.cfg.env.length?'':'<p class="muted" style="margin:0">Aucune enveloppe. Crée-les dans l’onglet Budget.</p>')+S.cfg.env.map(e=>{const s=M.by[e.id]||0,pc=e.b?Math.min(100,s/e.b*100):0,c=s>e.b?'var(--hot)':pc>=80?'var(--warn)':colorOf(e.id);
@@ -1057,7 +1075,7 @@ document.addEventListener('click',ev=>{
   if(a==='diagcopy'){const t=$('diagTxt').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Diagnostic copié : colle-le à Claude')).catch(()=>{const r=document.createRange();r.selectNodeContents($('diagTxt'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Texte sélectionné : copie-le')})}
   if(a==='copylink'){const l=myLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Lien copié')).catch(()=>{const r=document.createRange();r.selectNodeContents($('myLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Lien sélectionné : copie-le')})}
   if(a==='newsok'){closeSheet();setTimeout(()=>{maybeRecap();celebrate()},500)}
-  if(a==='badges')showBadges();
+  if(a==='moreal'){allAl=true;renderHome()}
   if(a==='unlock')unlock();
   if(a==='lockpw'){$('lockPw').style.display='';$('lockP').focus()}
   if(a==='lockpwgo')unlockPw();
