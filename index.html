@@ -167,6 +167,12 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 #upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:30;max-width:536px;margin:auto;background:var(--hot);color:#fff;border:2.5px solid var(--edge);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;box-shadow:4px 4px 0 var(--edge);font-weight:800}
 #upd span{flex:1}#upd button{background:#fff;color:var(--hot);padding:8px 12px;min-height:40px}#upd .x{background:none;border:0;color:#fff;padding:8px}
 .news{padding-left:20px}.news li{margin-bottom:8px}
+/* Réaction du caillou */
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-4deg)}40%{transform:translateX(7px) rotate(4deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-16px) scale(1.04)}60%{transform:translateY(0) scale(1.06,.94)}}
+.char.r-bad{animation:shake .5s 2}.char.r-good{animation:hop .6s 2}
+.bubble.r{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){.char.r-bad,.char.r-good,.bubble.r{animation:none}}
 /* Défis (dojo) */
 .dojo .top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .dojo .lvb{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;box-shadow:none;color:var(--ink);padding:0;min-height:0;text-align:left}
@@ -265,6 +271,7 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
       <p class="intro" id="budIntro"></p><div class="card calc" id="calc"></div></section>
     <section><h2>Revenus</h2><p class="intro">Ton salaire ou tes tickets changent ? Mets le vrai montant : il sert aussi pour les mois suivants.</p><div class="card" id="budInc"></div></section>
     <section><h2>Charges fixes</h2><p class="intro">Ce qui part tout seul chaque mois, avec le jour du prélèvement.</p><div class="card" id="budFixed"></div></section>
+    <section><h2>Dépenses de l’année</h2><p class="intro">Assurance, impôts, cadeaux de Noël… Cailloux en garde un douzième chaque mois pour que ça ne te tombe pas dessus d’un coup.</p><div class="card" id="budAnn"></div></section>
     <section><h2>Enveloppes</h2><p class="intro">Ton budget par catégorie de dépense.</p><div class="card" id="budEnv"></div></section>
   </div>
 
@@ -301,8 +308,8 @@ code{background:var(--bg);padding:2px 6px;border-radius:6px;overflow-wrap:anywhe
 <script>
 {
 /* Version : à augmenter à chaque publication (avec CACHE dans sw.js), et noter les nouveautés */
-const APP_V='13';
-const NEWS={'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
+const APP_V='14';
+const NEWS={'14':['Paiements Apple Pay rangés tout seuls : Cailloux retient l’enveloppe de chaque magasin (Carrefour City, Total…). Change-la une fois, il s’en souviendra.','Budget → Dépenses de l’année : assurance, impôts, Noël… Un douzième est mis de côté chaque mois, avec une alerte le mois d’avant.','Ton caillou réagit à chaque dépense : il saute de joie si ça passe, il grimace si c’est gros.'],'13':['Défis de la semaine sur l’accueil : 3 défis manga chaque lundi, ta série 🔥 de jours sous ton budget, des XP et 9 niveaux (d’Apprenti à Légende).','Badges à débloquer : touche ton niveau pour les voir.','Bilan du mois : il s’ouvre tout seul le jour de ta paie. Dans Épargne → Mois par mois, touche un mois pour revoir son bilan.'],'12':['Solde prévu : entre le solde de ton compte, Cailloux te dit ce qu’il te restera la veille de ta paie, charges à venir comprises.','Dépenses favorites : coche « Garder en favori » en ajoutant une dépense, puis ajoute-la en un geste depuis l’accueil.'],'11':['L’adresse du script Google est gardée avec ta clé : elle ne peut plus disparaître après une synchronisation.'],'10':['Roue dentée → Paiements Apple Pay : « Tester sans payer » et « Diagnostic » pour vérifier les notifications.','Ton téléphone se réinscrit tout seul aux notifications à chaque ouverture si besoin.'],'9':['Ta paie arrive le premier jour ouvré : Cailloux compte tes jours jusqu’à elle et te rappelle d’épargner ce jour-là.','Charges fixes à cocher sur l’accueil quand elles passent, avec leur jour de prélèvement (à régler dans Budget).','Ton cristal d’épargne vit maintenant dans l’onglet Épargne, avec plusieurs objectifs possibles.','Entrées d’argent (bouton + puis « Entrée d’argent »), graphique des 6 derniers mois dans Dépenses, abonnements repérés dans Budget, mois prochain avec la flèche › dans Budget.','Rappels : résumé du dimanche, épargne, alerte rouge (roue dentée → Rappels).'],'8':['Nouvelle icône : le Roc au bandeau rouge (retire et remets Cailloux sur l’écran d’accueil pour la voir).','Onglets plus clairs : Mois, Dépenses, Épargne, Budget. Les réglages sont dans la roue dentée en haut.','Budget : touche une ligne (salaire, charge, enveloppe) pour la modifier dans une petite fenêtre.','Touche une enveloppe pour voir ses dépenses, et le rang de l’esprit pour voir tous les rangs.'],'7':['Paiement Apple Pay sans rien ouvrir : la dépense arrive toute seule dans Cailloux, et tu reçois une notification.','Touche la notification pour vérifier la catégorie.','Mise en place : Réglages, rubrique « Paiements Apple Pay automatiques ».'],'6':['Nouveau look manga : ton esprit du mois change de rang selon ce qu’il te reste (K.O., Fauché, Galet, Roc, Montagne, Titan).','Ton cristal d’épargne évolue à 200, 500, 1 000, 2 000, 4 000 et 8 000 € : Quartz, Améthyste, Émeraude, Saphir, Rubis, Diamant.','Tous les paliers sont dans l’onglet Objectif.'],'5':['Bouton « Mettre à jour » : quand une nouvelle version de Cailloux est prête, un bandeau te le propose.','Le raccourci Apple Pay remplit le montant et le nom du magasin.']};
 const COLORS=['#2f3bd6','#ff5a3c','#0f9e6e','#c08a00','#9b4dd6','#e0457b','#1f9bd1','#6b6f8a'];
 const MERCH={courses:/carrefour|leclerc|lidl|auchan|intermarch|monoprix|franprix|casino|super ?u|aldi|picard|netto|spar|biocoop|grand ?frais/i,essence:/total|esso|shell|\bbp\b|avia|station|carburant|agip/i,plaisir:/mcdo|mcdonald|burger|kfc|uber|deliveroo|starbucks|cin[eé]|fnac|amazon|zara|h&m|primark|decathlon|steam|bar |resto|pizza|sushi/i};
 const DEF={v:1,cfg:{income:{salaire:1209,parents:150,autres:0},tickets:120,saving:150,
@@ -327,7 +334,18 @@ const colorOf=id=>{const i=S.cfg.env.findIndex(e=>e.id===id);return COLORS[(i<0?
 
 const normL=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,' ').trim();
 /* Une dépense dont le libellé correspond à une charge fixe (même nom, ou abonnement repéré) compte comme la charge, pas en plus */
-function fixMatch(t){if(t.in||t.p==='ticket'||!t.l)return null;const k=normL(t.l);if(!k)return null;const f=S.cfg.fixed.find(f=>f.m===k||normL(f.n)===k);return f?f.id:null}
+function fixMatch(t){if(t.in||t.p==='ticket'||!t.l)return null;const k=normL(t.l);if(!k)return null;const f=S.cfg.fixed.find(f=>f.m===k||normL(f.n)===k);if(f)return f.id;
+  const y=(S.cfg.annual||[]).find(x=>normL(x.n)===k);return y?y.id:null}
+/* Dépenses de l'année : ids « a-… », un douzième mis de côté chaque mois */
+const isAnn=id=>/^a-/.test(id||'');
+const chName=id=>((S.cfg.fixed.find(f=>f.id===id)||(S.cfg.annual||[]).find(x=>x.id===id))||{}).n||'';
+const kIdx=k=>{const[y,m]=k.split('-').map(Number);return y*12+m-1};
+const kOf=i=>Math.floor(i/12)+'-'+pad(i%12+1);
+function annInfo(x,k=mkey()){
+  const cur=kIdx(k),y=+k.slice(0,4),due=kIdx(y+'-'+pad(x.mo)),next=due>=cur?due:due+12,last=next-12,a=+x.a||0;
+  const from=Math.max(last+1,kIdx(x.c||k)),n=Math.max(0,cur-from+1),saved=Math.min(a,Math.round(n*a/12*100)/100);
+  const paid=S.tx.some(t=>fixMatch(t)===x.id&&kIdx(t.d.slice(0,7))>=next-1&&kIdx(t.d.slice(0,7))<=next);
+  return{next,nk:kOf(next),inM:next-cur,saved,paid,a}}
 const nextKey=k=>{const[y,m]=k.split('-').map(Number);return m===12?`${y+1}-01`:`${y}-${pad(m+1)}`};
 const prevKey=k=>{const[y,m]=k.split('-').map(Number);return m===1?`${y-1}-12`:`${y}-${pad(m-1)}`};
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
@@ -341,13 +359,13 @@ function month(k=mkey()){
   const tx=S.tx.filter(t=>t.d.startsWith(k));
   const extraIn=tx.filter(t=>t.in).reduce((s,t)=>s+t.a,0);
   const R=(+inc.salaire||0)+(+inc.parents||0)+(+inc.autres||0)+extraIn;
-  const F=S.cfg.fixed.reduce((s,f)=>s+(+f.a||0),0),Sv=+S.cfg.saving||0;
+  const F=S.cfg.fixed.reduce((s,f)=>s+(+f.a||0),0),Sv=+S.cfg.saving||0,Pr=Math.round((S.cfg.annual||[]).reduce((s,x)=>s+(+x.a||0),0)/12*100)/100;
   const spend=tx.filter(t=>!t.in&&!fixMatch(t));
   const card=spend.filter(t=>t.p!=='ticket').reduce((s,t)=>s+t.a,0),tick=spend.filter(t=>t.p==='ticket').reduce((s,t)=>s+t.a,0);
   const by={};spend.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
   const fx=S.cfg.fixed.map(f=>{const auto=tx.some(t=>fixMatch(t)===f.id),pm=(m.paid||{})[f.id];return{f,auto,paid:auto||!!(pm&&pm.v)}});
   const toPay=fx.filter(x=>!x.paid).reduce((s,x)=>s+(+x.f.a||0),0);
-  const vivre=R-F-Sv;return{k,m,R,extraIn,F,Sv,tx,spend,card,tick,by,fx,toPay,vivre,remain:vivre-card,tickets:m.tickets??S.cfg.tickets};
+  const vivre=R-F-Sv-Pr;return{k,m,R,extraIn,F,Sv,Pr,tx,spend,card,tick,by,fx,toPay,vivre,remain:vivre-card,tickets:m.tickets??S.cfg.tickets};
 }
 /* Solde prévu sur le compte la veille de la prochaine paie.
    On part du solde saisi, puis on retire ce qui va encore sortir : charges pas encore passées au moment de la saisie,
@@ -556,7 +574,21 @@ function maybeRecap(){
   S.lastRecap=pk;save();showRecap(pk,true)}
 
 /* ---------- home ---------- */
-let celT=0;
+let celT=0,reactT=0,pendReact=null;
+/* Après une dépense : le caillou grimace si c'est gros, saute de joie si ça passe */
+function react(t){
+  if(!t||t.in||t.p==='ticket'||fixMatch(t)||t.d!==today())return;
+  if(view!=='home'){pendReact=t;return}pendReact=null;
+  const M=month(),[y,m]=M.k.split('-').map(Number),al=Math.max(0,M.vivre)/new Date(y,m,0).getDate(),
+    sp=S.tx.filter(x=>x.d===t.d&&spendT(x)).reduce((s,x)=>s+x.a,0),left=al-sp,ai=tierOf(ACC,M.remain),
+    bad=M.remain<0||left<0||t.a>al*.8,mood=M.remain<0?'ko':bad?'sweat':'happy';
+  const c=$('cAcc'),b=$('bAcc');c.innerHTML=spirit('a',[{...ACC[ai],m:mood}],0,'#ffffff');
+  b.textContent=nb(M.remain<0?'Aïe… '+eur(t.a)+" de plus et on est dans le rouge. Plus rien jusqu'à la paie !"
+    :left<0?'Ouch ! Budget du jour dépassé de '+eur(-left)+'. On se rattrape demain.'
+    :bad?'Aïe, '+eur(t.a)+" d'un coup ! Il te reste "+eur(left)+" pour aujourd'hui."
+    :'Nickel ! Encore '+eur(left)+" pour aujourd'hui.");
+  c.classList.remove('r-bad','r-good');b.classList.remove('r');void c.getBoundingClientRect();c.classList.add(bad?'r-bad':'r-good');b.classList.add('r');
+  clearTimeout(reactT);reactT=setTimeout(()=>{c.classList.remove('r-bad','r-good');b.classList.remove('r');if(view==='home')renderHome()},4000)}
 function weekRange(off=0){const d=new Date();const dow=(d.getDay()+6)%7;const s=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow-7*off);const e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);return[fmtD(s),fmtD(e)]}
 function renderHome(){
   const M=month(),now=new Date(),d=now.getDate(),t0=new Date(now.getFullYear(),now.getMonth(),d),pay=payday(M.k),np=payday(nextKey(M.k)),
@@ -588,11 +620,13 @@ function renderHome(){
   if(!M.m.saved&&M.Sv>0)A.push(beforePay?`<div class="alert warn"><span class="dot"></span><div><b>Épargne : dès ta paie</b>Ta paie arrive ${dayLabel(pay)}. Vire tes ${eur(M.Sv,0)} le jour même, avant de dépenser.<br><button data-act="saved">C'est déjà viré</button></div></div>`
     :`<div class="alert ${t0-pay>2*864e5?'hot':'warn'}"><span class="dot"></span><div><b>Mets tes ${eur(M.Sv,0)} de côté</b>Ta paie est arrivée : vire ton épargne maintenant, avant de dépenser. C'est le seul moyen sûr qu'elle existe à la fin du mois.<br><button data-act="saved">C'est viré</button></div></div>`);
   M.fx.filter(x=>!x.paid&&x.f.j&&x.f.j>=d&&x.f.j-d<=2).forEach(x=>A.push(`<div class="alert warn"><span class="dot"></span><div><b>${esc(x.f.n)} : ${x.f.j===d?'aujourd’hui':x.f.j-d===1?'demain':'dans 2 jours'}</b>${eur(+x.f.a||0)} vont être prélevés. Coche-la dans Charges fixes quand c’est passé.</div></div>`));
+  (S.cfg.annual||[]).forEach(x=>{const I=annInfo(x);if(I.paid||I.inM>1)return;const miss=I.a-I.saved;
+    A.push(`<div class="alert ${I.inM===0&&miss>0?'hot':'warn'}"><span class="dot"></span><div><b>${esc(x.n)} : ${eur(I.a,0)} ${I.inM?'le mois prochain':'ce mois-ci'}</b>${miss>0?`Ta réserve en couvre ${eur(I.saved,0)}. Il manque ${eur(miss,0)} : garde-les de côté.`:'Ta réserve couvre tout. Ajoute la dépense avec ce nom quand elle passe.'}</div></div>`)});
   if(d>=3&&M.card>0&&proj<0)A.push(`<div class="alert hot"><span class="dot"></span><div><b>Risque de rouge</b>Tu dépenses ${eur(daily,0)} par jour en moyenne. Pour finir à zéro, vise ${eur(Math.max(0,M.remain/left),0)} par jour max.</div></div>`);
   S.cfg.env.forEach(e=>{const s=M.by[e.id]||0;if(e.b>0&&s>=e.b*.8){const over=s>e.b;A.push(`<div class="alert ${over?'hot':'warn'}"><span class="dot"></span><div><b>${esc(e.n)} : ${Math.round(s/e.b*100)} %</b>${over?`Dépassé de ${eur(s-e.b)}. Ça sort du reste de ton budget.`:`Il te reste ${eur(e.b-s)} dans cette enveloppe.`}</div></div>`)}});
   if(!A.length)A.push(`<div class="alert ok"><span class="dot"></span><div><b>Tout roule</b>Aucune enveloppe en danger, et ton épargne est faite.</div></div>`);
   const tb=ticketBalance();
-  renderFx(M,d);renderBank();renderQuick();renderDojo(dojo());clearTimeout(celT);celT=setTimeout(celebrate,1500);
+  renderFx(M,d);renderBank();renderQuick();renderDojo(dojo());if(pendReact){const pr=pendReact;setTimeout(()=>react(pr),300)}clearTimeout(celT);celT=setTimeout(celebrate,1500);
   const bf=bankForecast();if(bf&&!bf.stale&&bf.end<0)A.unshift(`<div class="alert hot"><span class="dot"></span><div><b>Découvert en vue</b>À ce rythme, ton compte sera à ${eur(bf.end,0)} la veille de ta paie. Pour l’éviter : ${eur(Math.max(0,bf.perDay),0)} par jour maximum.</div></div>`);
   $('alerts').innerHTML=A.join('');
   $('kpis').innerHTML=`<div class="kpi"><div class="muted">Revenus</div><div class="big">${eur(M.R,0)}</div></div><div class="kpi"><div class="muted">Dépensé</div><div class="big">${eur(M.card,0)}</div></div><div class="kpi"><div class="muted">Tickets resto</div><div class="big">${eur(tb,0)}</div></div>`;
@@ -637,7 +671,7 @@ function renderQuick(){
 }
 function addFav(f){
   const t={id:uid(),d:today(),a:f.a,l:f.l,c:envOf(f.c)?f.c:S.cfg.env[0]?.id,p:f.p||'card',t:Date.now(),u:Date.now()};
-  S.tx.push(t);lastAdd=t.id;save();render();
+  S.tx.push(t);lastAdd=t.id;save();render();react(t);
   const M=month(),e=envOf(t.c);let msg=`${t.l} ${eur(t.a)} ajouté`;
   if(e&&e.b>0){const s=M.by[e.id]||0;msg+=s>e.b?` · ${e.n} dépassé`:` · ${e.n} : reste ${eur(e.b-s,0)}`}
   toast(msg,'undoadd');
@@ -674,7 +708,7 @@ function renderHist(){
   if(!list.length){$('hList').innerHTML='<p class="muted">Rien ici pour l\'instant. Appuie sur + pour ajouter une dépense.</p>';return}
   let h='',cur='';
   list.forEach(t=>{if(t.d!==cur){cur=t.d;h+=`<div class="day">${parseD(t.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>`}
-    h+=`<div class="tx" data-id="${esc(t.id)}" role="button" tabindex="0"><span class="sw" style="background:${t.in?'var(--ok)':colorOf(t.c)};width:12px;height:12px"></span><div><div class="l">${esc(t.l||envOf(t.c)?.n||'Dépense')}</div><div class="muted">${t.in?'Entrée d’argent':fixMatch(t)?'Charge fixe':esc(envOf(t.c)?.n||'Autre')}${t.p==='ticket'?' · ticket resto':''}${t.auto?' · Apple Pay':''}</div></div><span class="a${t.in?' in':''}">${t.in?'+'+eur(t.a):eur(-t.a)}</span></div>`});
+    h+=`<div class="tx" data-id="${esc(t.id)}" role="button" tabindex="0"><span class="sw" style="background:${t.in?'var(--ok)':colorOf(t.c)};width:12px;height:12px"></span><div><div class="l">${esc(t.l||envOf(t.c)?.n||'Dépense')}</div><div class="muted">${t.in?'Entrée d’argent':fixMatch(t)?(isAnn(fixMatch(t))?'Dépense de l’année':'Charge fixe'):esc(envOf(t.c)?.n||'Autre')}${t.p==='ticket'?' · ticket resto':''}${t.auto?' · Apple Pay':''}</div></div><span class="a${t.in?' in':''}">${t.in?'+'+eur(t.a):eur(-t.a)}</span></div>`});
   $('hList').innerHTML=h+'<p class="muted" style="margin-top:14px">Touche une dépense pour la modifier ou la supprimer.</p>';
 }
 
@@ -728,7 +762,7 @@ function renderBud(){
   $('budTitle').textContent=(isNext?'Prévu pour ':'Budget de ')+mlabel(bM);
   $('budSub').textContent='Paie '+dayLabel(payday(bM));
   $('budIntro').textContent=isNext?'Prépare le mois prochain : mets le salaire que tu attends, tu vois tout de suite ce qu’il te restera.':'D’où vient ce qu’il te reste pour vivre. Touche une ligne pour la modifier.';
-  $('calc').innerHTML=`<div class="row"><span>Revenus${M.extraIn?` <small class="muted">dont ${eur(M.extraIn)} d’entrées</small>`:''}</span><span>+ ${eur(M.R)}</span></div><div class="row"><span>Charges fixes</span><span>− ${eur(M.F)}</span></div><div class="row"><span>Épargne</span><span>− ${eur(M.Sv)}</span></div>
+  $('calc').innerHTML=`<div class="row"><span>Revenus${M.extraIn?` <small class="muted">dont ${eur(M.extraIn)} d’entrées</small>`:''}</span><span>+ ${eur(M.R)}</span></div><div class="row"><span>Charges fixes</span><span>− ${eur(M.F)}</span></div><div class="row"><span>Épargne</span><span>− ${eur(M.Sv)}</span></div>${M.Pr?`<div class="row"><span>Réserve de l’année</span><span>− ${eur(M.Pr)}</span></div>`:''}
   <div class="row eq"><span>Pour vivre</span><span>${eur(M.vivre)}</span></div>
   <div class="row"><span class="muted">Réparti dans les enveloppes</span><span>${eur(envSum)}</span></div>
   <p class="muted" style="margin:4px 0 0">${free>=0?`Il reste ${eur(free)} non réparti : ta marge.`:`Tes enveloppes dépassent de ${eur(-free)} ce que tu as pour vivre. Baisse-en une.`} Tickets resto en plus : ${eur(+M.tickets||0)}.</p>`;
@@ -736,6 +770,8 @@ function renderBud(){
   const sg=subs();
   $('budFixed').innerHTML=sg.map(x=>`<div class="subs"><b>Abonnement repéré ?</b> « ${esc(x.n)} » : ${eur(x.a)} chaque mois, vers le ${x.j}.<div class="flex"><button data-act="subadd" data-k="${esc(x.k)}">L’ajouter aux charges fixes</button><button class="soft" data-act="subno" data-k="${esc(x.k)}">Non</button></div></div>`).join('')+
     S.cfg.fixed.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j||99)-(b.f.j||99)).map(({f,i})=>erow('fx:'+i,esc(f.n)+(f.j?` <small class="muted">le ${f.j}</small>`:''),eur(+f.a||0))).join('')+`<div class="row" style="border-top:2px solid var(--edge);margin-top:2px;padding-top:10px"><span><b>Total</b></span><span>${eur(M.F)}</span></div><button class="soft addrow" data-edit="fx:new">+ Ajouter une charge</button>`;
+  const AN=S.cfg.annual||[];
+  $('budAnn').innerHTML=(AN.length?'':'<p class="muted" style="margin:0 0 6px">Rien pour l’instant. Ajoute ce que tu paies une ou deux fois par an.</p>')+AN.map((x,i)=>({x,i,I:annInfo(x)})).sort((a,b)=>a.I.next-b.I.next).map(({x,i,I})=>erow('an:'+i,esc(x.n)+`<small class="muted" style="display:block;font-weight:700">en ${MN[x.mo-1]} · ${I.paid?'payée ✓':`${eur(I.saved,0)} mis de côté sur ${eur(I.a,0)}`}</small>`,`${eur(I.a,0)} <small>· ${eur(I.a/12)}/mois</small>`)).join('')+(AN.length?`<div class="row" style="border-top:2px solid var(--edge);margin-top:2px;padding-top:10px"><span><b>Mis de côté chaque mois</b></span><span>${eur(M.Pr)}</span></div>`:'')+`<button class="soft addrow" data-edit="an:new">+ Ajouter une dépense de l’année</button>`;
   $('budEnv').innerHTML=S.cfg.env.map((e,i)=>{const sp=M.by[e.id]||0;return erow('en:'+i,esc(e.n),`${eur(+e.b||0)}${isNext?'':` <small>· dépensé ${eur(sp,0)}</small>`}`,colorOf(e.id))}).join('')+`<button class="soft addrow" data-edit="en:new">+ Ajouter une enveloppe</button>`;
 }
 /* Fenêtre de modification : une ligne à la fois, avec un vrai bouton Enregistrer */
@@ -745,6 +781,7 @@ function editSpec(key){
   if(k==='mt')return{t:'Tickets resto reçus en '+mlabel(bk),v:+M.tickets||0,help:'Le montant crédité sur ta carte ticket resto ce mois-là.'};
   if(k==='fx'){const f=a==='new'?null:S.cfg.fixed[+a];return{t:f?'Modifier la charge':'Nouvelle charge',name:f?f.n:'',ph:'Ex : Assurance',v:f?+f.a:'',day:f&&f.j?f.j:'',del:!!f,nl:'Nom',vl:'Montant par mois'}}
   if(k==='en'){const e=a==='new'?null:S.cfg.env[+a];return{t:e?'Modifier l’enveloppe':'Nouvelle enveloppe',name:e?e.n:'',ph:'Ex : Sorties',v:e?+e.b:'',del:!!e,nl:'Nom',vl:'Budget par mois',help:e?'Supprimer l’enveloppe ne supprime pas ses dépenses : elles passent dans « Autre ».':''}}
+  if(k==='an'){const x=a==='new'?null:(S.cfg.annual||[])[+a];return{t:x?'Modifier la dépense de l’année':'Dépense de l’année',name:x?x.n:'',nl:'Nom (comme sur ton relevé)',ph:'Ex : Assurance auto',v:x?+x.a:'',vl:'Montant pour l’année',mo:x?x.mo:new Date().getMonth()+1,del:!!x,help:'Si tu paies en plusieurs fois, mets le total de l’année. Une dépense au même nom sera payée avec ta réserve, pas comptée dans le mois.'}}
   if(k==='bank'){const b=S.bank;return{t:'Solde de ton compte',v:b?Math.abs(b.v):'',vl:'Ce qu’il y a sur ton compte courant maintenant',neg:b?b.v<0:false,help:'Regarde ton appli bancaire. Cailloux retire ensuite ce qui va encore sortir d’ici ta paie.'}}
   if(k==='cfg'&&a==='saving')return{t:'Épargne chaque mois',v:+S.cfg.saving||0,help:'Retirée de ton budget dès le début du mois, et ajoutée à ton objectif principal quand tu touches « J’ai viré ».'};
   if(k==='goal'){const g=a==='new'?null:goalList().find(x=>x.id===a);if(a!=='new'&&!g)return null;
@@ -757,6 +794,7 @@ function openEdit(key){
   ${p.name!==undefined?`<label for="eN">${p.nl}</label><input id="eN" value="${esc(p.name)}" placeholder="${p.ph||''}" autocomplete="off">`:''}
   <label for="eV">${p.vl||'Montant'}</label><input id="eV" inputmode="decimal" value="${fmt(p.v)}" placeholder="0">
   ${p.day!==undefined?`<label for="eJ">Jour du prélèvement (1 à 31)</label><input id="eJ" inputmode="numeric" value="${p.day}" placeholder="Ex : 5">`:''}
+  ${p.mo!==undefined?`<label for="eM">Mois où tu la paies</label><select id="eM">${MN.map((m,i)=>`<option value="${i+1}"${i+1===p.mo?' selected':''}>${m}</option>`).join('')}</select>`:''}
   ${p.neg!==undefined?`<label class="ckline"><input type="checkbox" id="eNeg"${p.neg?' checked':''}>Je suis à découvert (solde négatif)</label>`:''}
   ${p.v2!==undefined?`<label for="eV2">${p.v2l}</label><input id="eV2" inputmode="decimal" value="${fmt(p.v2)}" placeholder="0">`:''}
   ${p.help?`<p class="muted" style="margin:8px 0 0">${esc(p.help)}</p>`:''}
@@ -773,6 +811,8 @@ function saveEdit(){
     if(a==='new'){let id='f-'+(normL(nm)||'x').replace(/ /g,'-');while(S.cfg.fixed.some(f=>f.id===id))id+='2';const f={id,n:nm,a:Math.max(0,v)};if(jj)f.j=jj;S.cfg.fixed.push(f)}
     else{const f=S.cfg.fixed[+a];Object.assign(f,{n:nm,a:Math.max(0,v)});if(jj)f.j=jj;else delete f.j}}
   else if(k==='en'){if(!nm){toast('Donne un nom à l’enveloppe');return}if(a==='new')S.cfg.env.push({id:'e'+uid().slice(0,6),n:nm,b:Math.max(0,v)});else Object.assign(S.cfg.env[+a],{n:nm,b:Math.max(0,v)})}
+  else if(k==='an'){if(!nm){toast('Donne un nom');return}const mo=+$('eM').value||1,L=S.cfg.annual=[...(S.cfg.annual||[])];
+    if(a==='new')L.push({id:'a-'+uid().slice(0,6),n:nm,a:Math.max(0,v),mo,c:mkey()});else L[+a]={...L[+a],n:nm,a:Math.max(0,v),mo}}
   else if(k==='bank'){const M0=month();S.bank={v:($('eNeg')&&$('eNeg').checked?-1:1)*Math.abs(v),at:Date.now(),d:today(),k:M0.k,saved:!!M0.m.saved,paid:M0.fx.filter(x=>x.paid).map(x=>x.f.id)}}
   else if(k==='cfg')S.cfg.saving=Math.max(0,v);
   else if(k==='goal'){if(!nm){toast('Donne un nom à l’objectif');return}const sv=Math.max(0,num('eV2'));
@@ -786,7 +826,8 @@ function delEdit(){
   if(k==='goal'){const g=S.cfg.goals.find(x=>x.id===a);if(!g)return;const sv=+(S.car.extra||{})[a]||0;
     if(!confirm(`Supprimer l’objectif « ${g.n} » ?${sv?` Ses ${eur(sv)} passent dans « ${S.cfg.car.label} ».`:''}`))return;
     S.cfg.goals=S.cfg.goals.filter(x=>x.id!==a);const ex={...S.car.extra};delete ex[a];S.car.extra=ex;S.car.saved=(+S.car.saved||0)+sv;closeSheet();save();render();toast(`« ${g.n} » supprimé`);return}
-  const L=k==='fx'?S.cfg.fixed:S.cfg.env,n=(L[+a]||{}).n;
+  if(k==='an')S.cfg.annual=[...(S.cfg.annual||[])];
+  const L=k==='fx'?S.cfg.fixed:k==='an'?S.cfg.annual:S.cfg.env,n=(L[+a]||{}).n;
   if(!confirm(`Supprimer « ${n} » ?`))return;
   L.splice(+a,1);closeSheet();save();render();toast(`« ${n} » supprimé`);
 }
@@ -832,14 +873,18 @@ function autoHtml(){
 }
 
 /* ---------- add / edit sheet ---------- */
-function guess(l){const k=(l||'').toLowerCase().trim();if(S.cfg.learn[k])return S.cfg.learn[k];for(const[c,r]of Object.entries(MERCH))if(r.test(l)&&envOf(c))return c;return S.cfg.env[0]?.id}
+const merchKey=l=>normL(l).split(' ').filter(w=>w.length>1).slice(0,2).join(' ');
+function learned(l){const k=(l||'').toLowerCase().trim();if(S.cfg.learn[k]&&envOf(S.cfg.learn[k]))return S.cfg.learn[k];
+  const mk=merchKey(l);if(!mk)return null;const lm=(S.cfg.learnM||{})[mk];if(lm&&envOf(lm))return lm;
+  const h=S.tx.filter(t=>!t.in&&t.c&&envOf(t.c)&&merchKey(t.l)===mk).sort((a,b)=>(b.u||b.t||0)-(a.u||a.t||0))[0];return h?h.c:null}
+function guess(l){const g=learned(l);if(g)return g;for(const[c,r]of Object.entries(MERCH))if(r.test(l)&&envOf(c))return c;return S.cfg.env[0]?.id}
 function openSheet(t){
   draft=t?{...t}:{id:uid(),d:today(),a:'',l:'',c:S.cfg.env[0]?.id,p:'card'};
-  const edit=!!S.tx.find(x=>x.id===draft.id),fxId=fixMatch(draft),fxN=fxId&&S.cfg.fixed.find(f=>f.id===fxId).n;
+  const edit=!!S.tx.find(x=>x.id===draft.id),fxId=fixMatch(draft),fxN=fxId&&chName(fxId);
   $('pane').innerHTML=`<div class="flex" style="justify-content:space-between"><h2 style="margin:0">${draft.auto?'Paiement Apple Pay détecté':draft.in?(edit?'Modifier l’entrée':'Entrée d’argent'):edit?'Modifier':'Nouvelle dépense'}</h2><button class="x" data-act="close" aria-label="Fermer">✕</button></div>
   ${draft.auto?'':`<div class="seg" style="margin-top:10px"><button data-kind="out" class="${draft.in?'':'on'}">Dépense</button><button data-kind="in" class="${draft.in?'on':''}">Entrée d’argent</button></div>`}
   <input class="amount" id="dA" inputmode="decimal" placeholder="0 €" value="${draft.a!==''?(+draft.a).toFixed(2).replace('.',',').replace(',00',''):''}" aria-label="Montant">
-  ${draft.in?'<p class="muted" style="margin:0;text-align:center">Remboursement, vente, prime… Ça s’ajoute à ce qu’il te reste ce mois-ci.</p>':fxN?`<p class="muted" style="margin:0;text-align:center">Reconnue comme ta charge fixe « ${esc(fxN)} » : elle est cochée, pas comptée en plus.</p>`:`<div class="seg"><button data-pay="card" class="${draft.p!=='ticket'?'on':''}">Carte / espèces</button><button data-pay="ticket" class="${draft.p==='ticket'?'on':''}">Ticket resto</button></div>
+  ${draft.in?'<p class="muted" style="margin:0;text-align:center">Remboursement, vente, prime… Ça s’ajoute à ce qu’il te reste ce mois-ci.</p>':fxN?`<p class="muted" style="margin:0;text-align:center">${isAnn(fxId)?`Reconnue comme ta dépense de l’année « ${esc(fxN)} » : payée avec ta réserve, pas comptée dans tes dépenses du mois.`:`Reconnue comme ta charge fixe « ${esc(fxN)} » : elle est cochée, pas comptée en plus.`}</p>`:`<div class="seg"><button data-pay="card" class="${draft.p!=='ticket'?'on':''}">Carte / espèces</button><button data-pay="ticket" class="${draft.p==='ticket'?'on':''}">Ticket resto</button></div>
   <label>Catégorie</label><div class="chips">${S.cfg.env.map(e=>`<button class="chip${e.id===draft.c?' on':''}" data-cat="${esc(e.id)}"><span class="sw" style="background:${colorOf(e.id)}"></span>${esc(e.n)}</button>`).join('')}</div>`}
   <label for="dL">Libellé</label><input id="dL" value="${esc(draft.l)}" placeholder="${draft.in?'Ex : Remboursement Sécu':'Ex : Carrefour'}">
   <label for="dD">Date</label><input id="dD" type="date" value="${draft.d}">
@@ -853,14 +898,14 @@ function commit(){
   if(!(a>0)){$('dA').focus();toast('Mets un montant');return}
   draft.a=Math.round(a*100)/100;draft.l=$('dL').value.trim();draft.d=$('dD').value||today();draft.t=draft.t||Date.now();draft.u=Date.now();
   if(draft.in){draft.p='card';delete draft.c}else delete draft.in;
-  if(draft.l&&!draft.in)S.cfg.learn[draft.l.toLowerCase()]=draft.c;
+  if(draft.l&&!draft.in){S.cfg.learn[draft.l.toLowerCase()]=draft.c;const mk=merchKey(draft.l);if(mk)S.cfg.learnM={...(S.cfg.learnM||{}),[mk]:draft.c}}
   const i=S.tx.findIndex(x=>x.id===draft.id);if(i>=0)S.tx[i]=draft;else S.tx.push(draft);
   if($('dFav')&&$('dFav').checked&&draft.l){const f={id:'v'+uid().slice(0,6),l:draft.l,a:draft.a,c:draft.c,p:draft.p||'card'};if(!(S.cfg.favs||[]).some(x=>favKey(x)===favKey(f)))S.cfg.favs=[...(S.cfg.favs||[]),f].slice(-10)}
   else if($('dFav')&&$('dFav').checked&&!draft.l){toast('Donne un libellé pour garder ce favori');return}
-  const t=draft;closeSheet();save();render();
+  const t=draft;closeSheet();save();render();react(t);
   const M=month(t.d.slice(0,7)),e=envOf(t.c),fi=fixMatch(t);let msg='Ajouté';
   if(t.in)return toast(`+${eur(t.a)} : il te reste ${eur(M.remain,0)}`);
-  if(fi)return toast(`Charge « ${S.cfg.fixed.find(f=>f.id===fi).n} » cochée`);
+  if(fi)return toast(isAnn(fi)?`« ${chName(fi)} » payée avec ta réserve de l’année`:`Charge « ${chName(fi)} » cochée`);
   if(e&&e.b>0){const s=M.by[e.id]||0;msg=s>e.b?`${e.n} : dépassé de ${eur(s-e.b)}`:`${e.n} : reste ${eur(e.b-s)}`}
   if(t.p==='ticket')msg+=` · tickets : ${eur(ticketBalance())}`;
   toast(msg);
@@ -1041,8 +1086,8 @@ async function startInbox(id){
       const{a,l}=parsePay(it.p),at=+it.at||Date.now(),dt=new Date(at);
       if(l==='Test Cailloux'){S.seen=[...S.seen.slice(-200),tid];testRx=Date.now();toast('Test bien reçu par Cailloux ✓');return}
       const d=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-      if(!(a>0))return;added={id:tid,d,a:Math.round(a*100)/100,l,c:guess(l),p:'card',auto:tid,t:at,u:at};S.tx.push(added);S.seen=[...S.seen.slice(-200),tid]});
-    if(added){save();render();if(!wantReview)toast(`Paiement Apple Pay ajouté : ${eur(added.a)}${added.l?' · '+added.l:''}`)}
+      if(!(a>0))return;added={id:tid,d,a:Math.round(a*100)/100,l,c:guess(l),p:'card',auto:tid,t:at,u:at,lrn:!!learned(l)};S.tx.push(added);S.seen=[...S.seen.slice(-200),tid]});
+    if(added){const lr=added.lrn;delete added.lrn;save();render();react(added);if(!wantReview)toast(`Apple Pay : ${eur(added.a)}${added.l?' · '+added.l:''}${fixMatch(added)?'':` · rangé dans ${envOf(added.c)?.n||'Autre'}${lr?' (appris)':''}`}`)}
     if(items.length)iref.update({items:firebase.firestore.FieldValue.arrayRemove(...items)}).catch(()=>{});
     inboxReady=true;tryReview();
   },()=>{inboxReady=true;tryReview()});
